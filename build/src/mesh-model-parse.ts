@@ -174,7 +174,13 @@ export async function parseMeshModel(format: MeshFormat, data: ArrayBuffer | str
     case 'fbx': {
       const untrack = trackBlobUrls()
       try {
-        const group = new FBXLoader(manager).parse(bytes(), '')
+        let group: Group
+        try {
+          group = new FBXLoader(manager).parse(bytes(), '')
+        } catch (error) {
+          // Why corrupt: the check bounds what the file holds, not every connection the loader follows unchecked.
+          throw new UnreadableModelError('FBX', 'its objects are not connected as FBX requires', error)
+        }
         await texturesLoaded()
         dropBlockedTextures(group)
         return { scene: scaled(group, metersPerUnit), animations: group.animations, otherSceneCount: 0, blockedFiles }

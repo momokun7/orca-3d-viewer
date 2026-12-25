@@ -177,7 +177,8 @@ export function fbxTriangle({
   compress = false,
   unitScale = 1,
   geometryChildren = [] as FbxNode[],
-  version = 7400
+  version = 7400,
+  connectGeometry = true
 } = {}): Uint8Array {
   return fbx(
     [
@@ -200,7 +201,7 @@ export function fbxTriangle({
       {
         name: 'Connections',
         children: [
-          { name: 'C', properties: [S('OO'), L(1), L(2)] },
+          ...(connectGeometry ? [{ name: 'C', properties: [S('OO'), L(1), L(2)] }] : []),
           { name: 'C', properties: [S('OO'), L(2), L(0)] }
         ]
       }
