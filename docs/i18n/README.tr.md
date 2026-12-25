@@ -7,7 +7,7 @@
 
 # 3D Viewer for Orca
 
-[Orca](https://github.com/stablyai/orca) için GLB, glTF, STL, PLY, OBJ, FBX ve USD dosyalarını açan salt okunur bir görüntüleyici.
+[Orca](https://github.com/stablyai/orca) için GLB, glTF, STL, PLY, OBJ, FBX, USD ve 3MF dosyalarını açan salt okunur bir görüntüleyici.
 Modeli her açıdan inceleyin, animasyonlarını oynatın ve beklediğiniz boyutta olup olmadığını bir bakışta görün.
 
 [![CI](https://github.com/momokun7/orca-3d-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/momokun7/orca-3d-viewer/actions/workflows/ci.yml)
@@ -26,14 +26,14 @@ Modeli her açıdan inceleyin, animasyonlarını oynatın ve beklediğiniz boyut
 ## Hızlı başlangıç
 
 1. Orca'da **Ayarlar → Eklentiler**'i açın, **3D Viewer**'ı arayın, **İncele ve yükle**'ye tıklayın, ardından eklentiyi yükleyip etkinleştirin. [Eklenti sayfasındaki](https://www.onorca.dev/plugins/momokun7/orca-3d-viewer) **Open in Orca** düğmesi de onu açar.
-2. Bir `.glb`, `.gltf`, `.stl`, `.ply`, `.obj`, `.fbx`, `.usdz`, `.usda`, `.usdc` veya `.usd` dosyası açın.
+2. Bir `.glb`, `.gltf`, `.stl`, `.ply`, `.obj`, `.fbx`, `.usdz`, `.usda`, `.usdc`, `.usd` veya `.3mf` dosyası açın.
 3. Döndürmek için sürükleyin, yakınlaştırmak için fare tekerleğini çevirin.
 
 Görüntüleyici hiçbir izin istemez. Ayrıntılar için [Kurulum](#kurulum) ve [Kullanım](#kullanım) bölümlerine bakın.
 
 ## Biçimler
 
-Yedi biçim, tek görüntüleyici.
+Sekiz biçim, tek görüntüleyici.
 
 <table>
   <tr>
@@ -58,12 +58,12 @@ Yedi biçim, tek görüntüleyici.
   </tr>
   <tr>
     <td width="33%"><img alt="USDZ biçiminde WaterBottle: siyah bir tutucuda, kırmızı kapaklı ve amblemli altın renkli bir şişe" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/formats/usd.png"></td>
-    <td width="33%"></td>
+    <td width="33%"><img alt="3MF dosyasındaki Dodeca Chain Loop: renkli on iki yüzlülerin birbirine geçtiği bir halka zincir" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/formats/3mf.png"></td>
     <td width="33%"></td>
   </tr>
   <tr>
     <td align="center"><b>USD</b>: WaterBottle</td>
-    <td></td>
+    <td align="center"><b>3MF</b>: Dodeca Chain Loop</td>
     <td></td>
   </tr>
 </table>
@@ -76,6 +76,7 @@ Yedi biçim, tek görüntüleyici.
 | OBJ | `.obj` | Köşe renkleri (`.mtl` okunamaz) | Yok | Metre kabul edilir | |
 | FBX | `.fbx` | Yalnızca gömülü dokular | Var | Dosyada belirtilen birim | İkili FBX 7.0 (2011) ve sonrası |
 | USD | `.usdz` `.usda` `.usdc` `.usd` | Yalnızca `.usdz` içindeki dokular | Var | Dosyada belirtilen birim (belirtilmemişse santimetre) | Metin (USDA) ve ikili (USDC). `.usdz`, USDZ'nin şart koştuğu gibi sıkıştırılmamış olmalı |
+| 3MF | `.3mf` | Malzeme renkleri, köşe renkleri ve dosyaya gömülü dokular | Yok | Dosyada belirtilen birim (belirtilmemişse milimetre), Z ekseni yukarı | Üçgen ağlar ve kafes yapılar (beam lattice). Birden çok özelliği karıştıran multiproperties desteklenmez |
 
 Draco veya Meshopt ile sıkıştırılmış glTF dosyaları ve KTX2 / Basis Universal dokuları da açılabilir.
 
@@ -116,6 +117,25 @@ durum çubuğunda yazar.
 
 <img alt="Tel kafes düğmesi tavşanın örgüsünü gösteriyor, ardından Izgara ve eksenler düğmesi zemin ızgarasını gizliyor" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/inspect.gif" width="600">
 
+### Şekli incelemek
+
+Araç çubuğundaki düğmeler, yüzlerin ters dönüp dönmediğini, dokuların altındaki şeklin nasıl olduğunu ve iskeletin içeride nasıl durduğunu gösterir.
+
+<table>
+  <tr>
+    <td width="33%"><img alt="Sağ yarısındaki yüzleri ters çevrilmiş Stanford Bunny; yalnızca ters yüzler kırmızı" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/back-faces.png"></td>
+    <td width="33%"><img alt="Dokuları ve renkleri gizlenip düz gri yüzeyle gösterilen BoomBox" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/plain.png"></td>
+    <td width="33%"><img alt="Gövdesinin içinde iskeleti macenta çizgilerle gösterilen tilki" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/skeleton.png"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Arka yüzler kırmızı</b>: ters dönmüş yüzler kırmızı olur</td>
+    <td align="center"><b>Dokuları ve renkleri gizle</b>: yalnızca şekil, gri</td>
+    <td align="center"><b>İskelet</b>: kemikler çizgi olarak (iskeleti olan modellerde)</td>
+  </tr>
+</table>
+
+Kapalı ve doğru bir modelde kırmızı görünmez. Tüm düğmeler animasyon oynarken de çalışır ve tel kafesle birlikte kullanılabilir.
+
 ### Animasyonlar
 
 Animasyonu oynatıp duraklatabilir, modelde birden fazla klip varsa istediğinizi seçebilirsiniz.
@@ -131,7 +151,7 @@ Dosyayı kaydettiğinizde görünüm, kamera açısını bozmadan yeni sürümü
 ### Açık veya koyu tema
 
 Görüntüleyici açık temayla açılır; araç çubuğundaki ay düğmesiyle koyu temaya geçip geri dönebilirsiniz. Son
-seçtiğiniz tema, tel kafes ve ızgara ayarları Orca yeniden başlatıldıktan sonra da korunur (Orca 1.4.250 ve
+seçtiğiniz tema, tel kafes, arka yüz, doku, iskelet ve ızgara ayarları Orca yeniden başlatıldıktan sonra da korunur (Orca 1.4.250 ve
 sonrası).
 
 <img alt="Araç çubuğundaki ay düğmesine tıklayınca görüntüleyici koyu temaya, yeniden tıklayınca açık temaya geçiyor" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/theme.gif" width="600">
@@ -189,7 +209,7 @@ için bunlarda düzenleyici sekmesinden **Kaynak** (metin) ile **3D** arasında 
 | Kaydırma | Sağ tuşla veya <kbd>Shift</kbd> basılıyken sürükleyin ya da ok tuşlarını kullanın |
 | Yakınlaştırma | Fare tekerleği |
 | Görünümü sıfırla | Araç çubuğundaki ilk düğme |
-| Tel kafes, ızgara ve eksenler | Hemen yanındaki düğmeler |
+| Tel kafes, arka yüzler, dokular ve renkler, iskelet, ızgara ve eksenler | Hemen yanındaki beş düğme |
 | Açık veya koyu tema | Ay düğmesi |
 | Ayrıntılar | **i** düğmesi |
 | Animasyonlar | Oynatma düğmesi ve klip menüsü (modelde animasyon varsa) |
@@ -221,6 +241,8 @@ hepsi sorunsuz açılıyor.
 `.gltf` ve `.obj` metin dosyası olduğundan Kaynak (metin) görünümünde açılabilir. Düzenleyici sekmesinden **3D**'yi
 seçin. Orca tarayıcıda kullanılırken 3D görünüm kullanılamaz.
 
+Her model gri görünüyorsa araç çubuğundaki **Dokuları ve renkleri gizle** düğmesinin açık kalmadığını kontrol edin.
+
 </details>
 
 <details>
@@ -229,6 +251,8 @@ seçin. Orca tarayıcıda kullanılırken 3D görünüm kullanılamaz.
 Eklentiler ayrı görsel dosyalarındaki dokuları okuyamaz; okunamayan dosyaların adları durum çubuğunda gösterilir.
 glTF için `.glb` kullanın; FBX'i dokuları gömülü olacak şekilde, USD'yi ise dokularıyla birlikte bir `.usdz` olarak dışa aktarın. OBJ'nin `.mtl` dosyası
 okunamadığından model, varsa köşe renkleriyle, yoksa varsayılan bir renkle gösterilir.
+
+3MF'de dosyada belirtilen birim kullanılır; birim belirtilmemişse model, 3MF'nin öngördüğü gibi milimetre kabul edilir.
 
 </details>
 
@@ -271,7 +295,7 @@ sunmayacak kadar sade tasarlanmıştır.
 - **Salt okunur**: belgeyi hiçbir zaman düzenlemez veya kaydetmez; modelin içindeki URI'ler de hiçbir zaman bir
   yükleyiciye ulaşmaz.
 - **Önce denetim**: hiçbir şeyin kodu çözülmeden önce, her biçim ayrı bir iş parçacığında boyut sınırlarına göre
-  denetlenir. FBX'in sıkıştırılmış dizileri küçük adımlarla açılır ve bildirilen boyutu aştığı anda işlem durdurulur. İkili USD katmanları (USDC) aşama aşama okunur: her aşamadan önce gereken bellek ve iş dosyadan önceden hesaplanır, sınırları aşan dosya okunmadan reddedilir.
+  denetlenir. FBX'in sıkıştırılmış dizileri küçük adımlarla açılır ve bildirilen boyutu aştığı anda işlem durdurulur. İkili USD katmanları (USDC) aşama aşama okunur: her aşamadan önce gereken bellek ve iş dosyadan önceden hesaplanır, sınırları aşan dosya okunmadan reddedilir. Bir 3MF paketinde tüm parçaların boyutu açılmadan önce toplanır; birbirini içeren bileşenler ya da kopyalanarak sınırları aşacak modeller, model kurulmadan önce reddedilir.
 - **Test edilmiş**: CI, görüntüleyiciyi Orca'nın çerçeve politikası altında kötü amaçlı ve fuzzing ile üretilmiş
   modellerle çalıştırır; commit edilmiş paketin kaynak koddan birebir yeniden üretilebildiğini de denetler.
 
@@ -308,16 +332,17 @@ taslağı makineyle hazırlandı; anadili bu dillerden biri olanların düzeltme
 çözücüsü (Apache-2.0) kendi lisanslarına tabidir; bkz. [THIRD_PARTY_NOTICES.txt](../../THIRD_PARTY_NOTICES.txt).
 
 Görsellerdeki ve GIF'lerdeki, eklenti simgesindeki ve Orca'daki eklenti sayfasının görsellerindeki modeller aşağıdaki kaynaklardan alınmıştır. Tüm kopyalarda biçim dönüştürme, renkler
-(3DBenchy, Armadillo ve Teapot'un renklerini dosyaya biz yazdık) ve yönlendirme bize aittir.
+(3DBenchy, Armadillo ve Teapot'un renklerini dosyaya biz yazdık) ve yönlendirme bize aittir. Arka yüz görselinde, özelliği göstermek için Bunny'nin sağ yarısındaki yüzleri biz ters çevirdik.
 
 | Model | Kullanıldığı yer | Kaynak | Lisans |
 | --- | --- | --- | --- |
-| Stanford Bunny | Ana görsel, özellik GIF'leri, eklenti simgesi, eklenti sayfası | [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/). Source: Stanford University Computer Graphics Laboratory | Kaynak gösterilmek koşuluyla ticari olmayan kullanım için ücretsiz |
+| Stanford Bunny | Ana görsel, özellik GIF'leri ve arka yüz görseli, eklenti simgesi, eklenti sayfası | [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/). Source: Stanford University Computer Graphics Laboratory | Kaynak gösterilmek koşuluyla ticari olmayan kullanım için ücretsiz |
 | Stanford Armadillo | PLY | Yukarıdakiyle aynı | Yukarıdakiyle aynı |
 | A Beautiful Game | GLB, eklenti sayfası | Khronos [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets). Özgün model: MaterialX Project, glTF'e dönüştürme: Ed Mackey | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Corset | glTF | Khronos glTF Sample Assets, Microsoft | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| BoomBox | FBX, eklenti sayfası | Khronos glTF Sample Assets, Microsoft | CC0 1.0 |
+| BoomBox | FBX, dokusuz görsel, eklenti sayfası | Khronos glTF Sample Assets, Microsoft | CC0 1.0 |
 | 3DBenchy | STL | [3DBenchy.com](https://www.3dbenchy.com/), Creative Tools | CC0 1.0 |
 | Utah Teapot | OBJ | [McGuire Computer Graphics Archive](https://casual-effects.com/data), Martin Newell (1975), Kenzie Lamar | CC0 |
 | WaterBottle | USD | Khronos glTF Sample Assets, Microsoft | CC0 1.0 |
-| Fox | Animasyon GIF'i, eklenti sayfası | Khronos glTF Sample Assets. Model: PixelMannen (CC0 1.0), rig ve animasyon: tomkranis, glTF'e dönüştürme: @AsoboStudio ve @scurest | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Dodeca Chain Loop | 3MF | [3mf-samples](https://github.com/3MFConsortium/3mf-samples), 3MF Consortium | [BSD 2-Clause](https://github.com/3MFConsortium/3mf-samples/blob/master/LICENSE) |
+| Fox | Animasyon GIF'i, iskelet görseli, eklenti sayfası | Khronos glTF Sample Assets. Model: PixelMannen (CC0 1.0), rig ve animasyon: tomkranis, glTF'e dönüştürme: @AsoboStudio ve @scurest | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
