@@ -5,6 +5,9 @@ import { type ConsoleLine, type FrameReport, PARSE_FAILURE_LOG } from './harness
 // malformed models are expected to cause them; ordinary models are not.
 const THREE_LOG = /^(Error: )?THREE\./
 
+// Chromium's own performance notes about the GL backend (SwiftShader stalls on readPixels since Chromium 161).
+const GL_PERFORMANCE_LOG = /^\[\.WebGL-0x[0-9a-f]+\]GL Driver Message \([^,]+, Performance,/
+
 // An exception of these kinds inside a "could not parse" line is a bug in the viewer, not a bad file.
 const VIEWER_BUG = /\b(TypeError|ReferenceError|SyntaxError: (?!.*JSON))/
 
@@ -18,6 +21,7 @@ type Allowances = {
 function unexpectedConsole(lines: ConsoleLine[], { allowParseFailure, allowThreeLogs }: Allowances): string[] {
   return lines
     .filter(({ text }) => {
+      if (GL_PERFORMANCE_LOG.test(text)) return false
       if (text.startsWith(PARSE_FAILURE_LOG)) return !allowParseFailure || VIEWER_BUG.test(text)
       if (THREE_LOG.test(text)) return !allowThreeLogs
       return true
