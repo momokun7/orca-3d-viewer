@@ -39,6 +39,9 @@ describe('modelFormat', () => {
     assert.equal(modelFormat(undefined, buffer(usdz([['model.usda', usda(triangle())]]))), 'usd')
     assert.equal(modelFormat(undefined, buffer(fbxTriangle())), 'fbx')
     assert.equal(modelFormat(undefined, text(asciiPly())), 'ply')
+    // Orca hands an ASCII STL or PLY over as text, without a file type.
+    assert.equal(modelFormat(undefined, asciiPly()), 'ply')
+    assert.equal(modelFormat(undefined, asciiStl()), 'stl')
     assert.equal(modelFormat(undefined, '{"asset":{}}'), 'gltf')
     assert.equal(modelFormat(undefined, obj()), 'obj')
   })
@@ -57,6 +60,11 @@ describe('STL, PLY and OBJ checks', () => {
     assert.equal(kind(checkModel('stl', buffer(binaryStl([TRIANGLE], 1_000_000)))), 'corruptFile')
     assert.equal(kind(checkModel('ply', buffer(binaryPly([[0, 1, 2]], 1_000_000)))), 'corruptFile')
     assert.equal(kind(checkModel('ply', text(asciiPly({ faces: [[0, 1]] })))), null)
+  })
+
+  it('refuse an STL without a triangle, as OBJ does without a face', () => {
+    assert.equal(kind(checkModel('stl', buffer(binaryStl([])))), 'corruptFile')
+    assert.equal(kind(checkModel('stl', text('solid cube\nendsolid cube'))), 'corruptFile')
   })
 
   it('refuse PLY headers the loader would misread or store under prototype names', () => {
