@@ -30,6 +30,19 @@ import { createSceneGuides, type ModelDimensions, type SceneGuides } from './sce
 
 // Turning on wireframe makes three.js build a JavaScript array of two entries per index, then upload it.
 export const WIREFRAME_MAX_INDICES = 6_000_000
+// Far past any real model (the solar system is about 1e13 m) and far below where squared distances
+// overflow 32-bit floats in the shaders, which leaves a software rasterizer stuck on the frame.
+export const MAX_MODEL_EXTENT_M = 1e15
+
+/** The model spans more than MAX_MODEL_EXTENT_M, so it is not drawn. */
+export class ModelExtentError extends Error {
+  readonly extent: number
+  constructor(extent: number) {
+    super(`the model spans ${extent} m`)
+    this.name = 'ModelExtentError'
+    this.extent = extent
+  }
+}
 
 export type ModelSummary = {
   stats: ModelStats
@@ -352,6 +365,9 @@ export function createModelStage(host: HTMLElement, events: StageEvents): ModelS
         const stats = measureModel(model.scene)
         prepareForDisplay(model.scene, anisotropy)
         const { bounds, empty } = boundsOf(model.scene)
+        const size = bounds.getSize(new Vector3())
+        const extent = Math.max(size.x, size.y, size.z)
+        if (!empty && extent > MAX_MODEL_EXTENT_M) throw new ModelExtentError(extent)
         const center = bounds.getCenter(new Vector3())
         const radius = Math.max(bounds.getSize(new Vector3()).length() / 2, 1e-6)
         guides = createSceneGuides(bounds)

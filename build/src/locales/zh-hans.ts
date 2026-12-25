@@ -11,6 +11,7 @@ export const ZH_HANS: Messages = {
   webglUnavailable:
     '3D 视图需要 WebGL，但当前无法使用。可能是关闭了硬件加速，或 GPU 已停止响应。',
   renderFailed: '模型已读取，但无法渲染。',
+  tooLargeExtent: '此模型过大，无法绘制：跨度为 {{size}}。',
   truncated:
     'GLB 文件不完整：文件头声明 {{declared}} 字节，实际只有 {{actual}} 字节。文件可能仍在下载或复制，也可能传输中断了。',
   unsupportedExtensions: '此模型用到了查看器不支持的 glTF 扩展：{{extensions}}。',

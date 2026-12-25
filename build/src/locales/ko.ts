@@ -12,6 +12,7 @@ export const KO: Messages = {
   webglUnavailable:
     '3D 보기에 필요한 WebGL을 지금 사용할 수 없습니다. 하드웨어 그래픽 가속이 꺼져 있거나 GPU가 응답하지 않는 상태일 수 있습니다.',
   renderFailed: '모델은 읽었지만 화면에 그리지 못했습니다.',
+  tooLargeExtent: '이 모델은 너무 커서 그릴 수 없습니다. 전체 크기가 {{size}}입니다.',
   truncated:
     'GLB 파일이 중간에 잘려 있습니다. 헤더에는 {{declared}}바이트로 되어 있지만 실제로는 {{actual}}바이트뿐입니다. 아직 다운로드나 복사가 진행 중이거나 전송이 중간에 끊겼을 수 있습니다.',
   unsupportedExtensions: '이 모델에는 뷰어가 지원하지 않는 glTF 확장이 필요합니다: {{extensions}}',

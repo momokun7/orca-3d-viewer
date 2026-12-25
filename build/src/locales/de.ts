@@ -13,6 +13,7 @@ export const DE: Messages = {
   webglUnavailable:
     'Für die 3D-Ansicht wird WebGL benötigt, das derzeit nicht verfügbar ist. Möglicherweise ist die Hardwarebeschleunigung deaktiviert oder die GPU reagiert nicht mehr.',
   renderFailed: 'Das Modell wurde eingelesen, konnte aber nicht dargestellt werden.',
+  tooLargeExtent: 'Dieses Modell ist zu groß, um es darzustellen: Es erstreckt sich über {{size}}.',
   truncated:
     'Diese GLB-Datei ist unvollständig: Sie enthält nur {{actual}} der im Header angegebenen {{declared}} Bytes. Vielleicht wird sie noch heruntergeladen oder kopiert, oder die Übertragung wurde unterbrochen.',
   unsupportedExtensions: 'Dieses Modell benötigt glTF-Erweiterungen, die der Viewer nicht unterstützt: {{extensions}}.',
