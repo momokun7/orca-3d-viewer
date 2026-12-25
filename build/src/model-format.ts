@@ -1,7 +1,7 @@
 // Which reader a document needs. Orca names the suffix of a bytes document, without its dot; the
 // content decides for text documents, which carry none.
 
-export type MeshFormat = 'stl' | 'ply' | 'obj' | 'fbx' | 'usd'
+export type MeshFormat = 'stl' | 'ply' | 'obj' | 'fbx' | 'usd' | '3mf'
 export type ModelFormat = 'gltf' | MeshFormat
 
 const BY_EXTENSION = new Map<string, ModelFormat>([
@@ -14,7 +14,8 @@ const BY_EXTENSION = new Map<string, ModelFormat>([
   ['usd', 'usd'],
   ['usda', 'usd'],
   ['usdc', 'usd'],
-  ['usdz', 'usd']
+  ['usdz', 'usd'],
+  ['3mf', '3mf']
 ])
 
 export const FBX_BINARY_MAGIC = 'Kaydara FBX Binary  \0'
@@ -35,7 +36,12 @@ export function modelFormat(fileType: string | undefined, data: ArrayBuffer | st
   const head = new Uint8Array(data, 0, Math.min(data.byteLength, 32))
   if (startsWith(head, 'glTF')) return 'gltf'
   if (startsWith(head, FBX_BINARY_MAGIC)) return 'fbx'
-  if (startsWith(head, USDC_MAGIC) || startsWith(head, '#usda') || startsWith(head, 'PK\u0003\u0004')) return 'usd'
+  if (startsWith(head, USDC_MAGIC) || startsWith(head, '#usda')) return 'usd'
+  if (startsWith(head, 'PK\u0003\u0004')) {
+    // Why the first name: a USDZ package starts with its layer, and a 3MF holds none.
+    const name = new Uint8Array(data, 30, Math.max(0, Math.min(data.byteLength - 30, head[26] | (head[27] << 8))))
+    return /\.usd[ac]?$/i.test(latin1(name)) ? 'usd' : '3mf'
+  }
   if (startsWith(head, 'ply')) return 'ply'
   return 'stl'
 }

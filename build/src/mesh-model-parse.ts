@@ -1,10 +1,11 @@
-// Builds a scene from STL, PLY, OBJ, FBX and USD files, which their checks have already let through.
+// Builds a scene from STL, PLY, OBJ, FBX, USD and 3MF files, which their checks have already let through.
 // These loaders parse synchronously, so the checks bound what they build; the result goes through
 // the same loaded-model limits as glTF before it is shown.
 import {
   BufferGeometry,
   Float32BufferAttribute,
   Group,
+  Loader,
   LoadingManager,
   Mesh,
   type Material,
@@ -12,6 +13,7 @@ import {
   type Object3D,
   Texture
 } from 'three'
+import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js'
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js'
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js'
@@ -20,6 +22,7 @@ import { USDLoader } from 'three/examples/jsm/loaders/USDLoader.js'
 import { BLOCKED_RESOURCE_URL, type GltfModel, resolveOwnUrl, trackBlobUrls } from './gltf-model-parse.ts'
 import { stlIsText } from './mesh-budget.ts'
 import { latin1, type MeshFormat } from './model-format.ts'
+import { UnreadableModelError } from './unreadable-model-error.ts'
 
 export type MeshModel = GltfModel & {
   /** Files the model names beside itself, which the frame cannot read: textures it shows without. */
@@ -50,6 +53,16 @@ function resurface(root: Object3D): void {
     if (!mesh.geometry.hasAttribute('normal')) mesh.geometry.computeVertexNormals()
     const old: Material[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
     for (const material of old) material.dispose()
+    mesh.material = surface(mesh.geometry)
+  })
+}
+
+/** Gives the viewer's surface to meshes a 3MF gives no material: the loader paints them white. */
+function surfaceDefaults(root: Object3D): void {
+  root.traverse((node) => {
+    const mesh = node as Mesh
+    if (!mesh.isMesh || Array.isArray(mesh.material) || mesh.material.name !== Loader.DEFAULT_MATERIAL_NAME) return
+    mesh.material.dispose()
     mesh.material = surface(mesh.geometry)
   })
 }
@@ -165,6 +178,25 @@ export async function parseMeshModel(format: MeshFormat, data: ArrayBuffer | str
         await texturesLoaded()
         dropBlockedTextures(group)
         return { scene: scaled(group, metersPerUnit), animations: group.animations, otherSceneCount: 0, blockedFiles }
+      } finally {
+        untrack()
+      }
+    }
+    case '3mf': {
+      // Why tracked: 3MFLoader makes a blob URL for each texture it builds.
+      const untrack = trackBlobUrls()
+      try {
+        let group: Group
+        try {
+          group = new ThreeMFLoader(manager).parse(bytes())
+        } catch (error) {
+          // Why corrupt: the check bounds what the package holds, not every malformed XML the loader trips on.
+          throw new UnreadableModelError('3MF', 'its model is not valid 3MF', error)
+        }
+        await texturesLoaded()
+        surfaceDefaults(group)
+        // Why Z-up: 3MF comes from CAD and slicers, like STL.
+        return { scene: scaled(group, metersPerUnit, true), animations: [], otherSceneCount: 0, blockedFiles }
       } finally {
         untrack()
       }

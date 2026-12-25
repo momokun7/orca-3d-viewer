@@ -10,9 +10,9 @@ import type { CrateSpecs } from 'three/examples/jsm/loaders/usd/USDCParser.js'
 import { bytesSource } from './byte-sources.ts'
 import { BUDGET, type BudgetExcess } from './gltf-budget.ts'
 import { decodableUnmeasured, imageSize } from './image-dimensions.ts'
-import { RESERVED_NAMES } from './mesh-budget.ts'
 import { startsWith, USDC_MAGIC } from './model-format.ts'
 import { readCrate } from './usdc-inspection.ts'
+import { isZip, readZipDirectory, type ZipEntry, ZipDirectoryError } from './zip-directory.ts'
 
 /** What a passing file tells the parse: the unit its root layer states, and the images and layers it names outside itself. */
 export type UsdFacts = { metersPerUnit: number | null; externalFiles: string[]; externalLayers: string[] }
@@ -55,68 +55,26 @@ const over = (excess: BudgetExcess): never => {
   throw new Refused({ excess })
 }
 
-const u16 = (bytes: Uint8Array, at: number): number => bytes[at] | (bytes[at + 1] << 8)
-const u32 = (bytes: Uint8Array, at: number): number => (u16(bytes, at) | (u16(bytes, at + 2) << 16)) >>> 0
-
-/** fflate's own decoding of an entry name: UTF-8 when the entry says so, else one character per byte. */
-function entryName(bytes: Uint8Array, utf8: boolean): string {
-  if (utf8) return new TextDecoder().decode(bytes)
-  let name = ''
-  for (const byte of bytes) name += String.fromCharCode(byte)
-  return name
-}
-
 /** The lowercase extension of a name, as USDLoader reads it: none when the last dot is in a folder name. */
 function extensionOf(name: string): string {
   const dot = name.lastIndexOf('.')
   return dot < 0 || name.lastIndexOf('/') > dot ? '' : name.slice(dot + 1).toLowerCase()
 }
 
-export const isUsdz = (bytes: Uint8Array): boolean => bytes[0] === 0x50 && bytes[1] === 0x4b
-
-/**
- * Lists the entries of a USDZ package the way fflate's unzipSync finds them, refusing anything it
- * would inflate, any ZIP64 or encrypted entry, and any entry whose data runs past the file.
- */
+/** Lists the entries of a USDZ package as fflate's unzipSync finds them, refusing anything it would inflate. */
 export function readUsdzEntries(bytes: Uint8Array): Entry[] {
-  let end = bytes.length - 22
-  for (; end < 0 || u32(bytes, end) !== 0x06054b50; end--) {
-    if (end <= 0 || bytes.length - end > 65558) fail('it has no ZIP directory')
+  let entries: ZipEntry[]
+  try {
+    entries = readZipDirectory(bytes, USD_LIMITS.entries)
+  } catch (error) {
+    if (error instanceof ZipDirectoryError) fail(error.reason)
+    throw error
   }
-  const count = u16(bytes, end + 8)
-  let at = u32(bytes, end + 16)
-  if (count === 0xffff || at === 0xffffffff) fail('it is a ZIP64 package, which USDZ does not use')
-  if (count > USD_LIMITS.entries) fail(`it holds ${count} files, more than the ${USD_LIMITS.entries} the viewer reads`)
-  const entries: Entry[] = []
-  const names = new Set<string>()
-  // Why summed: entries may share bytes, and fflate copies each one out.
-  let total = 0
-  for (let index = 0; index < count; index++) {
-    if (at + 46 > bytes.length || u32(bytes, at) !== 0x02014b50) fail('its ZIP directory is damaged')
-    const flags = u16(bytes, at + 8)
-    const method = u16(bytes, at + 10)
-    const stored = u32(bytes, at + 20)
-    const size = u32(bytes, at + 24)
-    const nameLength = u16(bytes, at + 28)
-    const local = u32(bytes, at + 42)
-    if (at + 46 + nameLength > bytes.length) fail('its ZIP directory is damaged')
-    const name = entryName(bytes.subarray(at + 46, at + 46 + nameLength), (flags & 2048) !== 0)
-    at += 46 + nameLength + u16(bytes, at + 30) + u16(bytes, at + 32)
+  for (const { name, method, data, size } of entries) {
     if (method !== 0) throw new Refused({ compressed: true })
-    if (flags & 1) fail(`${name} is encrypted`)
-    if (stored === 0xffffffff || size === 0xffffffff) fail('it is a ZIP64 package, which USDZ does not use')
-    if (stored !== size) fail(`${name} gives two different sizes`)
-    if (RESERVED_NAMES.has(name)) fail(`a file is named ${name}`)
-    if (names.has(name)) fail(`it holds ${name} twice`)
-    names.add(name)
-    if (local + 30 > bytes.length) fail(`${name} starts past the end of the file`)
-    const start = local + 30 + u16(bytes, local + 26) + u16(bytes, local + 28)
-    if (start + size > bytes.length) fail(`${name} runs past the end of the file`)
-    total += size
-    if (total > bytes.length) fail('its files overlap')
-    entries.push({ name, bytes: bytes.subarray(start, start + size) })
+    if (data.length !== size) fail(`${name} gives two different sizes`)
   }
-  return entries
+  return entries.map(({ name, data }) => ({ name, bytes: data }))
 }
 
 // Why: USDCParser reads number arrays into typed arrays, whose elements Object.values would copy out.
@@ -279,7 +237,7 @@ function inspect(data: ArrayBuffer | string): UsdFacts {
   const started = Date.now()
   const deadline = started + BUDGET.checkMilliseconds
   const bytes = typeof data === 'string' ? null : new Uint8Array(data)
-  const entries = bytes && isUsdz(bytes) ? readUsdzEntries(bytes) : null
+  const entries = bytes && isZip(bytes) ? readUsdzEntries(bytes) : null
   const layers = new Map<string, Layer>()
   const images = new Map<string, number>()
   let root = ''

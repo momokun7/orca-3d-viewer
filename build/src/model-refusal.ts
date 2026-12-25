@@ -11,6 +11,7 @@ import {
   readGltfDocument
 } from './gltf-document-inspection.ts'
 import { validateGltfStructure } from './gltf-validation.ts'
+import { checkThreeMf } from './3mf-inspection.ts'
 import { checkFbx } from './fbx-inspection.ts'
 import { checkObj, checkPly, checkStl, type MeshFacts } from './mesh-budget.ts'
 import type { MeshFormat, ModelFormat } from './model-format.ts'
@@ -47,7 +48,7 @@ export type ModelCheck =
   | { document: null; mesh: null; refusal: Refusal }
 
 const refused = (refusal: Refusal): ModelCheck => ({ document: null, mesh: null, refusal })
-const FORMAT_NAMES: Record<MeshFormat, string> = { stl: 'STL', ply: 'PLY', obj: 'OBJ', fbx: 'FBX', usd: 'USD' }
+const FORMAT_NAMES: Record<MeshFormat, string> = { stl: 'STL', ply: 'PLY', obj: 'OBJ', fbx: 'FBX', usd: 'USD', '3mf': '3MF' }
 // USD's own fallback when a layer states no metersPerUnit: centimetres.
 export const USD_DEFAULT_METERS_PER_UNIT = 0.01
 
@@ -77,6 +78,13 @@ function checkMesh(format: MeshFormat, data: GltfModelData): ModelCheck {
     }
     const problem = usd.problem
     if ('compressed' in problem) return refused({ kind: 'usdCompressed' })
+    if ('excess' in problem) return refused({ kind: 'budget', excess: problem.excess })
+    return refused({ kind: 'corruptFile', format: FORMAT_NAMES[format], reason: problem.corrupt })
+  }
+  if (format === '3mf') {
+    const threeMf = checkThreeMf(typeof data === 'string' ? new TextEncoder().encode(data).buffer : data)
+    if (threeMf.facts) return passed(format, { metersPerUnit: threeMf.facts.metersPerUnit })
+    const problem = threeMf.problem
     if ('excess' in problem) return refused({ kind: 'budget', excess: problem.excess })
     return refused({ kind: 'corruptFile', format: FORMAT_NAMES[format], reason: problem.corrupt })
   }
