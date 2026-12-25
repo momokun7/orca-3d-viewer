@@ -1,5 +1,6 @@
 import {
   Box3,
+  Color,
   DirectionalLight,
   HemisphereLight,
   type BufferGeometry,
@@ -12,6 +13,7 @@ import {
   PerspectiveCamera,
   PMREMGenerator,
   Scene,
+  SkeletonHelper,
   type SkinnedMesh,
   Sphere,
   SRGBColorSpace,
@@ -22,6 +24,7 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { hasSurfaceDetail, setBackFaces, setPlainSurfaces } from './material-overrides.ts'
 import type { GltfModel } from './gltf-model-parse.ts'
 import { disposeObjectTree } from './model-disposal.ts'
 import { measureModel, type ModelStats } from './model-stats.ts'
@@ -48,6 +51,10 @@ export type ModelSummary = {
   stats: ModelStats
   /** Whether wireframe can be shown without building an unbounded edge list. */
   wireframeAvailable: boolean
+  /** Whether the model has bones for the skeleton toggle to draw. */
+  hasSkeleton: boolean
+  /** Whether hiding textures and colors would change how the model looks. */
+  hasSurfaceDetail: boolean
   dimensions: ModelDimensions
   gridCellSize: number
   animationNames: string[]
@@ -66,6 +73,9 @@ export type ModelStage = {
   clear: () => void
   resetView: () => void
   setWireframe: (enabled: boolean) => void
+  setBackFaces: (enabled: boolean) => void
+  setPlainSurfaces: (enabled: boolean) => void
+  setSkeletonVisible: (visible: boolean) => void
   setGuidesVisible: (visible: boolean) => void
   playAnimation: (clipIndex: number) => void
   setAnimationPaused: (paused: boolean) => void
@@ -94,6 +104,9 @@ type Shown = {
   center: Vector3
   radius: number
   materials: Material[]
+  /** Materials of meshes, which the back-face and plain-surface toggles change. */
+  meshMaterials: Material[]
+  skeleton: SkeletonHelper | null
 }
 
 /** Vertices the precise bounds would visit, each morph target counting as another pass. */
@@ -167,6 +180,32 @@ function collectMaterials(root: Object3D): Material[] {
     for (const entry of Array.isArray(material) ? material : material ? [material] : []) materials.add(entry)
   })
   return [...materials]
+}
+
+function collectMeshMaterials(root: Object3D): Material[] {
+  const materials = new Set<Material>()
+  root.traverse((node) => {
+    const mesh = node as Mesh
+    if (!mesh.isMesh) return
+    for (const entry of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) materials.add(entry)
+  })
+  return [...materials]
+}
+
+// Amber over the grey surface and both themes, lighter at each bone's tip.
+const SKELETON_COLORS = [new Color(0xff8a00), new Color(0xffc247)] as const
+
+/** Lines from each bone to its parent, hidden until the toggle shows them, or null without bones. */
+function skeletonOf(root: Object3D): SkeletonHelper | null {
+  let bones = false
+  root.traverse((node) => {
+    if ((node as Object3D & { isBone?: boolean }).isBone) bones = true
+  })
+  if (!bones) return null
+  const helper = new SkeletonHelper(root)
+  helper.setColors(...SKELETON_COLORS)
+  helper.visible = false
+  return helper
 }
 
 function hasOwnLights(root: Object3D): boolean {
@@ -344,6 +383,10 @@ export function createModelStage(host: HTMLElement, events: StageEvents): ModelS
     scene.remove(entry.model, entry.guides.group)
     disposeObjectTree(entry.model)
     entry.guides.dispose()
+    if (entry.skeleton) {
+      scene.remove(entry.skeleton)
+      entry.skeleton.dispose()
+    }
   }
 
   const clear = (): void => {
@@ -372,7 +415,17 @@ export function createModelStage(host: HTMLElement, events: StageEvents): ModelS
         const radius = Math.max(bounds.getSize(new Vector3()).length() / 2, 1e-6)
         guides = createSceneGuides(bounds)
         animation = createSceneAnimation(model.scene, model.animations)
-        next = { model: model.scene, guides, animation, center, radius, materials: collectMaterials(model.scene) }
+        const meshMaterials = collectMeshMaterials(model.scene)
+        next = {
+          model: model.scene,
+          guides,
+          animation,
+          center,
+          radius,
+          materials: collectMaterials(model.scene),
+          meshMaterials,
+          skeleton: skeletonOf(model.scene)
+        }
         // Why compile first: programs for heavy materials otherwise compile inside the first frame.
         // Without parallel compilation (software GL) compileAsync only warns, so compile directly; with
         // a lost context it would wait for a restore that may never come, so the wait is bounded.
@@ -384,6 +437,8 @@ export function createModelStage(host: HTMLElement, events: StageEvents): ModelS
         summary = {
           stats,
           wireframeAvailable: stats.triangles * 3 + stats.lineSegments * 2 <= WIREFRAME_MAX_INDICES,
+          hasSkeleton: next.skeleton !== null,
+          hasSurfaceDetail: hasSurfaceDetail(meshMaterials),
           dimensions: empty ? { width: 0, height: 0, depth: 0 } : guides.dimensions,
           gridCellSize: guides.gridCellSize,
           animationNames: animation.clipNames,
@@ -408,6 +463,7 @@ export function createModelStage(host: HTMLElement, events: StageEvents): ModelS
       clear()
       shown = next
       scene.add(next.model, next.guides.group)
+      if (next.skeleton) scene.add(next.skeleton)
       if (!(keepView && alike)) frame(next.center, next.radius)
       updateClipping()
       render()
@@ -423,6 +479,18 @@ export function createModelStage(host: HTMLElement, events: StageEvents): ModelS
       for (const material of shown?.materials ?? []) {
         if ('wireframe' in material) material.wireframe = enabled
       }
+      render()
+    },
+    setBackFaces: (enabled) => {
+      setBackFaces(shown?.meshMaterials ?? [], enabled)
+      render()
+    },
+    setPlainSurfaces: (enabled) => {
+      setPlainSurfaces(shown?.meshMaterials ?? [], enabled)
+      render()
+    },
+    setSkeletonVisible: (visible) => {
+      if (shown?.skeleton) shown.skeleton.visible = visible
       render()
     },
     setGuidesVisible: (visible) => {

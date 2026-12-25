@@ -21,6 +21,7 @@ import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import { USDLoader } from 'three/examples/jsm/loaders/USDLoader.js'
 import { BLOCKED_RESOURCE_URL, type GltfModel, resolveOwnUrl, trackBlobUrls } from './gltf-model-parse.ts'
 import { stlIsText } from './mesh-budget.ts'
+import { SURFACE_COLOR } from './material-overrides.ts'
 import { latin1, type MeshFormat } from './model-format.ts'
 import { UnreadableModelError } from './unreadable-model-error.ts'
 
@@ -29,8 +30,6 @@ export type MeshModel = GltfModel & {
   blockedFiles: string[]
 }
 
-// A neutral grey: it reads as a shape on both themes, and is not mistaken for a colour the file gives.
-const SURFACE_COLOR = 0x8c8c8c
 // Meters per unit for formats that store no unit: STL is millimetres by convention.
 export const ASSUMED_METERS_PER_UNIT: Record<'stl' | 'ply' | 'obj', number> = { stl: 0.001, ply: 1, obj: 1 }
 
