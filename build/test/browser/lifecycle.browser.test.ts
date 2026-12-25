@@ -25,6 +25,12 @@ describe('saving the file again', () => {
     await frame.page.evaluate(() => {
       const other = document.createElement('canvas').getContext('webgl2')
       ;(window as unknown as { __other: unknown }).__other = other
+      // Blit warnings are allowed as Chromium's own canvas resolve only while the viewer never blits.
+      const blit = WebGL2RenderingContext.prototype.blitFramebuffer
+      WebGL2RenderingContext.prototype.blitFramebuffer = function (...args) {
+        ;(window as unknown as { __blits: number }).__blits = ((window as unknown as { __blits?: number }).__blits ?? 0) + 1
+        return blit.apply(this, args)
+      }
     })
     const heapAfterGc = (): Promise<number> =>
       frame.page.evaluate(() => {
@@ -44,6 +50,7 @@ describe('saving the file again', () => {
       () => ((window as unknown as { __other: WebGL2RenderingContext }).__other).isContextLost()
     )
     assert.equal(otherLost, false)
+    assert.equal(await frame.page.evaluate(() => (window as unknown as { __blits?: number }).__blits ?? 0), 0)
     assert.equal(await frame.page.locator('canvas').count(), 1)
     const report = await frame.report()
     assert.deepEqual(report.console.filter(({ text }) => /too many active webgl contexts/i.test(text)), [])
