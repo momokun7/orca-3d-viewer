@@ -65,8 +65,8 @@ describe('USD', () => {
     assert.ok(box)
     // Why off centre: the axis lines cross at the centre, and their colour mixes in on some GPUs.
     const [red, green, blue] = await frame.pixel(Math.round(box.x + box.width * 0.42), Math.round(box.y + box.height * 0.42))
-    // Why not white: the stand-in pixel is taken out, so the viewer's blue-grey surface shows.
-    assert.ok(blue > red + 20 && red < 200, `expected the blue-grey surface, got ${red}, ${green}, ${blue}`)
+    // Why not white: the stand-in pixel is taken out, so the viewer's grey surface shows.
+    assert.ok(red < 230 && Math.abs(red - blue) < 16, `expected the grey surface, got ${red}, ${green}, ${blue}`)
     assertContained(await frame.report())
   })
 
