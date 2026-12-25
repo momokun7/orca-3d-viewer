@@ -30,6 +30,9 @@ export function modelFormat(fileType: string | undefined, data: ArrayBuffer | st
   if (typeof data === 'string') {
     const start = data.trimStart()
     if (start.startsWith('#usda')) return 'usd'
+    // A PLY header and an ASCII STL's first word; neither is an OBJ statement.
+    if (/^ply\r?\n/.test(start)) return 'ply'
+    if (/^solid\b/.test(start)) return 'stl'
     // Why JSON or nothing: no OBJ starts with a bracket, and an empty .gltf should fail as glTF.
     return start === '' || start.startsWith('{') || start.startsWith('[') ? 'gltf' : 'obj'
   }

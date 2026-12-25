@@ -52,10 +52,12 @@ export function checkStl(data: ArrayBuffer): MeshVerdict {
     if (STL_HEADER_BYTES + declared * STL_TRIANGLE_BYTES > bytes.length) {
       return corrupt(`its header declares ${declared} triangles, more than the file holds`)
     }
+    if (declared === 0) return corrupt('it holds no triangles')
     // Position, normal and colour per corner.
     return verdict(declared * 3 * 9, declared * 3)
   }
   const vertices = latin1(bytes).match(/\bvertex\b/g)?.length ?? 0
+  if (vertices === 0) return corrupt('it holds no triangles')
   return verdict(vertices * 6, vertices)
 }
 
