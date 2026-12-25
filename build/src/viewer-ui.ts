@@ -1,4 +1,4 @@
-import { Axis3d, Box, createElement, Grid3x3, type IconNode, Info, Moon, Pause, Play, RotateCcw } from 'lucide'
+import { Axis3d, Bone, Box, Contrast, createElement, Grid3x3, type IconNode, ImageOff, Info, Moon, Pause, Play, RotateCcw } from 'lucide'
 import { cleanName, formatCount, lengthFormat } from './display-format.ts'
 import type { Translate } from './messages.ts'
 import type { ModelSummary } from './model-scene.ts'
@@ -8,6 +8,9 @@ import { loadPreferences, savePreferences } from './viewer-preferences.ts'
 export type ViewerActions = {
   resetView: () => void
   setWireframe: (enabled: boolean) => void
+  setBackFaces: (enabled: boolean) => void
+  setPlainSurfaces: (enabled: boolean) => void
+  setSkeletonVisible: (visible: boolean) => void
   setGuidesVisible: (visible: boolean) => void
   playAnimation: (clipIndex: number) => void
   setAnimationPaused: (paused: boolean) => void
@@ -19,7 +22,7 @@ export type ViewerUi = {
   showError: (message: string) => void
   /** Notes in the toolbar that a newer save is loading while the current model stays up. */
   setPending: (text: string | null) => void
-  /** Shows a model's figures; `keepToggles` carries wireframe and guides over from the last model. */
+  /** Shows a model's figures; `keepToggles` carries the view toggles over from the last model. */
   showModel: (summary: ModelSummary, actions: ViewerActions, notices: string[], keepToggles: boolean) => void
 }
 
@@ -57,6 +60,9 @@ export function createViewerUi(root: HTMLElement, t: Translate, locale: string, 
 
   const reset = toolButton(RotateCcw, t('resetView'))
   const wireframe = toolButton(Grid3x3, t('wireframe'))
+  const backFaces = toolButton(Contrast, t('backFaces'))
+  const plainSurfaces = toolButton(ImageOff, t('plainSurfaces'))
+  const skeleton = toolButton(Bone, t('skeleton'))
   const guides = toolButton(Axis3d, t('guides'))
   const theme = toolButton(Moon, t('darkTheme'))
   const detailsButton = toolButton(Info, t('details'))
@@ -69,7 +75,7 @@ export function createViewerUi(root: HTMLElement, t: Translate, locale: string, 
   const gridCell = element('span', { className: 'figure' })
   const pending = element('span', { className: 'pending', role: 'status', hidden: true })
   const toolbar = element('footer', { className: 'toolbar' }, [
-    element('div', { className: 'group' }, [reset, wireframe, guides, theme, detailsButton]),
+    element('div', { className: 'group' }, [reset, wireframe, backFaces, plainSurfaces, skeleton, guides, theme, detailsButton]),
     animationGroup,
     stats,
     dimensions,
@@ -120,8 +126,12 @@ export function createViewerUi(root: HTMLElement, t: Translate, locale: string, 
   const saved = loadPreferences()
   let dark = saved.dark
   let wireframeOn = saved.wireframe
+  let backFacesOn = saved.backFaces
+  let plainOn = saved.plainSurfaces
+  let skeletonOn = saved.skeleton
   let guidesOn = saved.guides
-  const save = (): void => savePreferences({ dark, wireframe: wireframeOn, guides: guidesOn })
+  const save = (): void =>
+    savePreferences({ dark, wireframe: wireframeOn, backFaces: backFacesOn, plainSurfaces: plainOn, skeleton: skeletonOn, guides: guidesOn })
   let paused = false
 
   const setPressed = (button: HTMLButtonElement, pressed: boolean): void => {
@@ -134,7 +144,7 @@ export function createViewerUi(root: HTMLElement, t: Translate, locale: string, 
     play.ariaLabel = title
   }
   const setToolsEnabled = (enabled: boolean): void => {
-    for (const button of [reset, wireframe, guides]) button.disabled = !enabled
+    for (const button of [reset, wireframe, backFaces, plainSurfaces, skeleton, guides]) button.disabled = !enabled
   }
 
   reset.addEventListener('click', () => actions?.resetView())
@@ -142,6 +152,24 @@ export function createViewerUi(root: HTMLElement, t: Translate, locale: string, 
     wireframeOn = !wireframeOn
     setPressed(wireframe, wireframeOn)
     actions?.setWireframe(wireframeOn)
+    save()
+  })
+  backFaces.addEventListener('click', () => {
+    backFacesOn = !backFacesOn
+    setPressed(backFaces, backFacesOn)
+    actions?.setBackFaces(backFacesOn)
+    save()
+  })
+  plainSurfaces.addEventListener('click', () => {
+    plainOn = !plainOn
+    setPressed(plainSurfaces, plainOn)
+    actions?.setPlainSurfaces(plainOn)
+    save()
+  })
+  skeleton.addEventListener('click', () => {
+    skeletonOn = !skeletonOn
+    setPressed(skeleton, skeletonOn)
+    actions?.setSkeletonVisible(skeletonOn)
     save()
   })
   guides.addEventListener('click', () => {
@@ -211,6 +239,9 @@ export function createViewerUi(root: HTMLElement, t: Translate, locale: string, 
       if (!keepToggles) {
         const last = loadPreferences()
         wireframeOn = last.wireframe
+        backFacesOn = last.backFaces
+        plainOn = last.plainSurfaces
+        skeletonOn = last.skeleton
         guidesOn = last.guides
       }
       paused = false
@@ -220,7 +251,16 @@ export function createViewerUi(root: HTMLElement, t: Translate, locale: string, 
         wireframeOn = false
         setPressed(wireframe, false)
       }
+      // Why not saved: an unavailable toggle is off for this model only, and the choice holds for the next.
+      const plainShown = plainOn && summary.hasSurfaceDetail
+      const skeletonShown = skeletonOn && summary.hasSkeleton
+      setPressed(backFaces, backFacesOn)
+      setPressed(plainSurfaces, plainShown)
+      setPressed(skeleton, skeletonShown)
       modelActions.setWireframe(wireframeOn)
+      modelActions.setBackFaces(backFacesOn)
+      modelActions.setPlainSurfaces(plainShown)
+      modelActions.setSkeletonVisible(skeletonShown)
       modelActions.setGuidesVisible(guidesOn)
       overlay.hidden = true
       toolbar.hidden = false
@@ -228,6 +268,10 @@ export function createViewerUi(root: HTMLElement, t: Translate, locale: string, 
       setToolsEnabled(true)
       wireframe.disabled = !summary.wireframeAvailable
       wireframe.title = summary.wireframeAvailable ? t('wireframe') : t('wireframeTooLarge')
+      plainSurfaces.disabled = !summary.hasSurfaceDetail
+      plainSurfaces.title = summary.hasSurfaceDetail ? t('plainSurfaces') : t('plainSurfacesUnavailable')
+      skeleton.disabled = !summary.hasSkeleton
+      skeleton.title = summary.hasSkeleton ? t('skeleton') : t('skeletonUnavailable')
       notice.hidden = notices.length === 0
       notice.textContent = notices.join(' ')
 

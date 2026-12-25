@@ -166,6 +166,39 @@ export async function meshoptGlb(): Promise<Uint8Array> {
   return io.writeBinary(document)
 }
 
+/** A triangle skinned to two joints, the second one unit above the first, every vertex on the first. */
+export function skinnedTriangleGlb(): Uint8Array<ArrayBuffer> {
+  const joints = new Uint8Array(12)
+  const weights = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0])
+  // Column-major inverse bind matrices: identity, then a move of one unit down.
+  const inverseBind = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -1, 0, 1])
+  const bin = concatBytes([bytesOf(TRIANGLE_POSITIONS), joints, bytesOf(weights), bytesOf(inverseBind)])
+  return glb(
+    {
+      asset: { version: '2.0', generator: 'orca-3d-viewer tests' },
+      scene: 0,
+      scenes: [{ nodes: [0, 1] }],
+      nodes: [{ mesh: 0, skin: 0 }, { children: [2] }, { translation: [0, 1, 0] }],
+      meshes: [{ primitives: [{ attributes: { POSITION: 0, JOINTS_0: 1, WEIGHTS_0: 2 } }] }],
+      skins: [{ joints: [1, 2], inverseBindMatrices: 3 }],
+      buffers: [{ byteLength: bin.byteLength }],
+      bufferViews: [
+        { buffer: 0, byteOffset: 0, byteLength: 36 },
+        { buffer: 0, byteOffset: 36, byteLength: 12 },
+        { buffer: 0, byteOffset: 48, byteLength: 48 },
+        { buffer: 0, byteOffset: 96, byteLength: 128 }
+      ],
+      accessors: [
+        { bufferView: 0, componentType: 5126, count: 3, type: 'VEC3', min: [0, 0, 0], max: [1, 1, 0] },
+        { bufferView: 1, componentType: 5121, count: 3, type: 'VEC4' },
+        { bufferView: 2, componentType: 5126, count: 3, type: 'VEC4' },
+        { bufferView: 3, componentType: 5126, count: 2, type: 'MAT4' }
+      ]
+    },
+    bin
+  )
+}
+
 export const GRID_VERTEX_COUNT = 25 * 25
 
 /** The Meshopt GLB, declaring the ratified KHR_meshopt_compression name instead of EXT_. */

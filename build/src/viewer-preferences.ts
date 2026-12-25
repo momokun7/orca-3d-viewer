@@ -1,10 +1,24 @@
 // The toolbar's last choices, kept in the frame's own localStorage: Orca gives each plugin its own,
 // on disk and cleared on uninstall. Older Orca frames refuse storage, and then nothing is kept.
 
-export type ViewerPreferences = { dark: boolean; wireframe: boolean; guides: boolean }
+export type ViewerPreferences = {
+  dark: boolean
+  wireframe: boolean
+  backFaces: boolean
+  plainSurfaces: boolean
+  skeleton: boolean
+  guides: boolean
+}
 
 const KEY = 'viewer-preferences'
-export const DEFAULT_PREFERENCES: ViewerPreferences = { dark: false, wireframe: false, guides: true }
+export const DEFAULT_PREFERENCES: ViewerPreferences = {
+  dark: false,
+  wireframe: false,
+  backFaces: false,
+  plainSurfaces: false,
+  skeleton: false,
+  guides: true
+}
 
 export function loadPreferences(): ViewerPreferences {
   try {
@@ -14,7 +28,14 @@ export function loadPreferences(): ViewerPreferences {
       const value = Object.getOwnPropertyDescriptor(stored, name)?.value
       return typeof value === 'boolean' ? value : DEFAULT_PREFERENCES[name]
     }
-    return { dark: flag('dark'), wireframe: flag('wireframe'), guides: flag('guides') }
+    return {
+      dark: flag('dark'),
+      wireframe: flag('wireframe'),
+      backFaces: flag('backFaces'),
+      plainSurfaces: flag('plainSurfaces'),
+      skeleton: flag('skeleton'),
+      guides: flag('guides')
+    }
   } catch {
     return { ...DEFAULT_PREFERENCES }
   }

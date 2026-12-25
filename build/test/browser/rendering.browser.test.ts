@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { after, afterEach, beforeEach, describe, it } from 'node:test'
 import { solidKtx2, solidPng } from '../fixtures/images.ts'
+import { binaryStl } from '../fixtures/meshes.ts'
 import {
   dracoGlb,
   embeddedGltfText,
@@ -10,6 +11,7 @@ import {
   meshoptGlb,
   pointCloudGlb,
   scenelessGlb,
+  skinnedTriangleGlb,
   texturedQuad,
   triangleGltf
 } from '../fixtures/models.ts'
@@ -28,6 +30,13 @@ async function canvasCentre(): Promise<[number, number]> {
   const box = await frame.page.locator('.viewport canvas').boundingBox()
   assert.ok(box)
   return [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)]
+}
+
+// A point beside the centre, where the axis lines cross and mix their colours in.
+async function besideCentre(): Promise<[number, number]> {
+  const box = await frame.page.locator('.viewport canvas').boundingBox()
+  assert.ok(box)
+  return [Math.round(box.x + box.width * 0.45), Math.round(box.y + box.height * 0.45)]
 }
 
 describe('rendering', () => {
@@ -56,23 +65,70 @@ describe('rendering', () => {
   it('reopens with the theme, wireframe and guides last chosen, ignoring a malformed record', async () => {
     const pressed = () =>
       frame.page.evaluate(() =>
-        ['Dark theme', 'Wireframe', 'Grid and axes'].map((label) =>
+        ['Dark theme', 'Wireframe', 'Back faces in red', 'Hide textures and colors', 'Grid and axes'].map((label) =>
           document.querySelector(`button[aria-label="${label}"]`)?.getAttribute('aria-pressed')
         )
       )
     await frame.open({ bytes: glb(triangleGltf()) })
-    for (const label of ['Dark theme', 'Wireframe', 'Grid and axes']) {
+    for (const label of ['Dark theme', 'Wireframe', 'Back faces in red', 'Hide textures and colors', 'Grid and axes']) {
       await frame.page.locator(`button[aria-label="${label}"]`).click()
     }
     await frame.page.reload()
     await frame.open({ bytes: glb(triangleGltf()) })
-    assert.deepEqual(await pressed(), ['true', 'true', 'false'])
+    assert.deepEqual(await pressed(), ['true', 'true', 'true', 'true', 'false'])
     assert.equal(await frame.page.evaluate(() => document.documentElement.classList.contains('dark')), true)
 
     await frame.page.evaluate(() => localStorage.setItem('viewer-preferences', '{"dark":"yes","__proto__":{"wireframe":true}}'))
     await frame.page.reload()
     await frame.open({ bytes: glb(triangleGltf()) })
-    assert.deepEqual(await pressed(), ['false', 'false', 'true'])
+    assert.deepEqual(await pressed(), ['false', 'false', 'false', 'false', 'true'])
+  })
+
+  it('draws the back of a face in red while the toggle is on, and culls it again after', async () => {
+    // Wound clockwise seen from above, so after the Z-up turn the camera looks at its back.
+    const square = binaryStl([
+      [[0, 0, 0], [1, 1, 0], [1, 0, 0]],
+      [[0, 0, 0], [0, 1, 0], [1, 1, 0]]
+    ])
+    assert.equal((await frame.open({ bytes: square, fileType: '.stl' })).kind, 'model')
+    const toggle = frame.page.locator('button[aria-label="Back faces in red"]')
+    const centre = await besideCentre()
+    const [r0, g0, b0] = await frame.pixel(...centre)
+    assert.ok(r0 > 200 && g0 > 200 && b0 > 200, `expected the culled back to show the background, got rgb(${r0}, ${g0}, ${b0})`)
+    await toggle.click()
+    const [r, g, b] = await frame.pixel(...centre)
+    assert.ok(r > 180 && g < 110 && b < 110, `expected red, got rgb(${r}, ${g}, ${b})`)
+    await toggle.click()
+    assert.deepEqual(await frame.pixel(...centre), [r0, g0, b0])
+    assertContained(await frame.report())
+  })
+
+  it('hides textures and colors behind the plain surface, and puts them back', async () => {
+    const quad = texturedQuad(solidPng(8, 8, [200, 0, 0]), 'bufferView')
+    assert.ok(quad instanceof Uint8Array)
+    assert.equal((await frame.open({ bytes: quad })).kind, 'model')
+    const toggle = frame.page.locator('button[aria-label="Hide textures and colors"]')
+    const centre = await besideCentre()
+    await toggle.click()
+    const [r, g, b] = await frame.pixel(...centre)
+    assert.ok(r > 60 && Math.abs(r - g) < 16 && Math.abs(r - b) < 16, `expected grey, got rgb(${r}, ${g}, ${b})`)
+    await toggle.click()
+    const [r2, g2, b2] = await frame.pixel(...centre)
+    assert.ok(r2 > 150 && g2 < 60 && b2 < 60, `expected the red texture back, got rgb(${r2}, ${g2}, ${b2})`)
+    assertContained(await frame.report())
+  })
+
+  it('offers the skeleton toggle only for a model with bones', async () => {
+    const toggle = frame.page.locator('button[aria-label="Skeleton"]')
+    assert.equal((await frame.open({ bytes: skinnedTriangleGlb() })).kind, 'model')
+    assert.equal(await toggle.isDisabled(), false)
+    const before = await frame.page.locator('.viewport canvas').screenshot()
+    await toggle.click()
+    assert.equal(await toggle.getAttribute('aria-pressed'), 'true')
+    assert.notDeepEqual(await frame.page.locator('.viewport canvas').screenshot(), before)
+    assert.equal((await frame.open({ bytes: binaryStl(), fileType: '.stl' })).kind, 'model')
+    assert.equal(await frame.page.locator('button[title="This model has no skeleton"]').isDisabled(), true)
+    assertContained(await frame.report())
   })
 
   for (const [format, embedding] of [
