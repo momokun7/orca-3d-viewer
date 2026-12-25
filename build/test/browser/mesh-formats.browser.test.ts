@@ -100,6 +100,14 @@ describe('STL, PLY, OBJ, FBX and 3MF', () => {
     assertContained(await frame.report())
   })
 
+  it('calls an FBX whose objects the loader cannot follow corrupt, not a failure of the viewer', async () => {
+    // A geometry with no connection, which FBXLoader looks up without checking.
+    const state = await frame.open(bytes('.fbx', fbxTriangle({ connectGeometry: false })))
+    assert.equal(state.kind, 'error')
+    assert.match(state.kind === 'error' ? state.message : '', /FBX file is corrupt/)
+    assertContained(await frame.report())
+  })
+
   it('names an old FBX version instead of calling the file corrupt', async () => {
     const state = await frame.open(bytes('.fbx', fbxTriangle({ version: 6100 })))
     assert.equal(state.kind, 'error')
