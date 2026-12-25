@@ -12,6 +12,7 @@ import { createTranslate } from './messages.ts'
 import { modelFormat } from './model-format.ts'
 import { createModelStage, type ModelStage, type ModelSummary } from './model-scene.ts'
 import { editorFrame, type OrcaDocument } from './orca-editor-host.ts'
+import { UnreadableModelError } from './unreadable-model-error.ts'
 import { beginLoad, diagnosticsReport, endStep, finishLoad, type LoadRecord, noteError, noteMessage } from './viewer-diagnostics.ts'
 import { createViewerUi } from './viewer-ui.ts'
 
@@ -201,7 +202,7 @@ async function load(orcaDocument: OrcaDocument): Promise<void> {
       const mesh = checked.mesh
       // Why loaded here: GLB, the common case, should not wait for four more loaders.
       const { ASSUMED_METERS_PER_UNIT, parseMeshModel } = await import('./mesh-model-parse.ts')
-      const stored = mesh.format === 'fbx' || mesh.format === 'usd' ? null : ASSUMED_METERS_PER_UNIT[mesh.format]
+      const stored = mesh.format === 'stl' || mesh.format === 'ply' || mesh.format === 'obj' ? ASSUMED_METERS_PER_UNIT[mesh.format] : null
       const parsed = await parseMeshModel(mesh.format, data, mesh.metersPerUnit ?? stored ?? 1)
       model = parsed
       const blocked = [...new Set([...parsed.blockedFiles, ...mesh.externalFiles])]
@@ -216,6 +217,11 @@ async function load(orcaDocument: OrcaDocument): Promise<void> {
   } catch (error) {
     // Why silent: a newer document is already waiting to load.
     if (error instanceof ParseAbortedError) return finishLoad(record, REPLACED)
+    if (error instanceof UnreadableModelError) {
+      noteError('parse', error.failure)
+      fail(t('corruptFile', { format: error.format, reason: error.message }), null, null)
+      return
+    }
     fail(t(error instanceof ParseTimeoutError ? 'parseTimeout' : 'parseFailed'), PARSE_FAILURE_LOG, error)
     return
   } finally {
