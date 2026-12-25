@@ -4,7 +4,7 @@ import { deflateSync } from 'node:zlib'
 import fc from 'fast-check'
 import { model, object, threeMf, triangleMesh } from '../fixtures/3mf.ts'
 import { solidPng } from '../fixtures/images.ts'
-import { asciiPly, asciiStl, binaryPly, binaryStl, fbxTexturedSquare, fbxTriangle, obj } from '../fixtures/meshes.ts'
+import { asciiPly, asciiStl, binaryPly, binaryStl, fbxTexturedSquare, fbxTriangle, obj, pointCloudPly } from '../fixtures/meshes.ts'
 import { assertContained } from './frame-assertions.ts'
 import { closeBrowser, type Content, type Frame, openFrame } from './harness.ts'
 
@@ -45,6 +45,25 @@ describe('STL, PLY, OBJ, FBX and 3MF', () => {
       assertContained(await frame.report())
     })
   }
+
+  it('shows a PLY without faces as points in their colors, without the toggles for surfaces', async () => {
+    const state = await frame.open(bytes('.ply', pointCloudPly(150, [220, 30, 30])))
+    assert.equal(state.kind, 'model', JSON.stringify(state))
+    if (state.kind !== 'model') return
+    assert.equal(state.figures[0], '22,500 vertices · 22,500 points')
+    const wireframe = frame.page.locator('button[aria-label="Wireframe"]')
+    const backFaces = frame.page.locator('button[aria-label="Back faces in red"]')
+    assert.equal(await wireframe.isDisabled(), true)
+    assert.equal(await backFaces.isDisabled(), true)
+    const box = await frame.page.locator('.viewport canvas').boundingBox()
+    assert.ok(box)
+    const [red, green, blue] = await frame.pixel(Math.round(box.x + box.width * 0.45), Math.round(box.y + box.height * 0.45))
+    assert.ok(red > 150 && green < 90 && blue < 90, `expected the red points, got ${red}, ${green}, ${blue}`)
+    await frame.open(bytes('.ply', binaryPly()))
+    assert.equal(await wireframe.isDisabled(), false)
+    assert.equal(await backFaces.isDisabled(), false)
+    assertContained(await frame.report())
+  })
 
   it('shows an FBX texture that finishes loading after the parse', async () => {
     // Why large: a big image decodes after FBXLoader returns, which is what left textures blank.

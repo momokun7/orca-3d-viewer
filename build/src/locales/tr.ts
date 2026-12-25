@@ -75,6 +75,7 @@ export const TR: Messages = {
   plainSurfacesUnavailable: 'Bu modelde gizlenecek doku ya da renk yok',
   skeleton: 'İskelet',
   skeletonUnavailable: 'Bu modelin iskeleti yok',
+  surfacesUnavailable: 'Bu modelin yüzeyi yok',
   guides: 'Izgara ve eksenler',
   darkTheme: 'Koyu tema',
   details: 'Ayrıntılar',

@@ -80,6 +80,7 @@ export const DE: Messages = {
   plainSurfacesUnavailable: 'Dieses Modell hat keine Texturen oder Farben zum Ausblenden',
   skeleton: 'Skelett',
   skeletonUnavailable: 'Dieses Modell hat kein Skelett',
+  surfacesUnavailable: 'Dieses Modell hat keine Flächen',
   guides: 'Raster und Achsen',
   darkTheme: 'Dunkles Design',
   details: 'Details',

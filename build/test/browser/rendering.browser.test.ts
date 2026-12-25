@@ -175,7 +175,7 @@ describe('rendering', () => {
 
   it('counts a point cloud’s points instead of reporting an empty model', async () => {
     const state = await frame.open({ bytes: pointCloudGlb() })
-    assert.equal(state.kind === 'model' && state.figures[0], '3 vertices · 0 triangles · 3 points')
+    assert.equal(state.kind === 'model' && state.figures[0], '3 vertices · 3 points')
     assertContained(await frame.report())
   })
 

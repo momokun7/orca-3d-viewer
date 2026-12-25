@@ -68,6 +68,7 @@ export const KO: Messages = {
   plainSurfacesUnavailable: '이 모델에는 숨길 텍스처나 색상이 없습니다',
   skeleton: '뼈대',
   skeletonUnavailable: '이 모델에는 뼈대가 없습니다',
+  surfacesUnavailable: '이 모델에는 면이 없습니다',
   guides: '그리드 및 축',
   darkTheme: '다크 테마',
   details: '세부 정보',
