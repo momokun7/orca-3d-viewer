@@ -26,8 +26,8 @@ export type MeshModel = GltfModel & {
   blockedFiles: string[]
 }
 
-// A muted blue: untextured scans and prints read as a shape on both themes, not as white on white.
-const SURFACE_COLOR = 0x4d617a
+// A neutral grey: it reads as a shape on both themes, and is not mistaken for a colour the file gives.
+const SURFACE_COLOR = 0x8c8c8c
 // Meters per unit for formats that store no unit: STL is millimetres by convention.
 export const ASSUMED_METERS_PER_UNIT: Record<'stl' | 'ply' | 'obj', number> = { stl: 0.001, ply: 1, obj: 1 }
 
