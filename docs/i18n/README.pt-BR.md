@@ -31,6 +31,8 @@ Gire ao redor do modelo, reproduza as animações e confira num piscar de olhos 
 
 O plugin não pede nenhuma permissão. Para mais detalhes, veja [Instalação](#instalação) e [Uso](#uso).
 
+Se o 3D Viewer for útil para você, uma [estrela no GitHub](https://github.com/momokun7/orca-3d-viewer) ajuda outras pessoas a encontrá-lo.
+
 ## Formatos
 
 Oito formatos em um só visualizador.

@@ -31,6 +31,8 @@ Faites tourner le modèle, lisez ses animations et vérifiez d’un coup d’œi
 
 Aucune autorisation n’est requise. Pour en savoir plus, consultez [Installation](#installation) et [Utilisation](#utilisation).
 
+Si 3D Viewer vous est utile, une [étoile sur GitHub](https://github.com/momokun7/orca-3d-viewer) aide d’autres personnes à le trouver.
+
 ## Formats
 
 Une seule visionneuse pour huit formats.

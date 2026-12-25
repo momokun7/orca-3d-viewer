@@ -31,6 +31,8 @@ Modeli her açıdan inceleyin, animasyonlarını oynatın ve beklediğiniz boyut
 
 Görüntüleyici hiçbir izin istemez. Ayrıntılar için [Kurulum](#kurulum) ve [Kullanım](#kullanım) bölümlerine bakın.
 
+3D Viewer işinize yaradıysa, [GitHub'da bir yıldız](https://github.com/momokun7/orca-3d-viewer) başkalarının da onu bulmasına yardımcı olur.
+
 ## Biçimler
 
 Sekiz biçim, tek görüntüleyici.
