@@ -7,7 +7,7 @@
 
 # 3D Viewer for Orca
 
-[Orca](https://github.com/stablyai/orca) の中で、GLB・glTF・STL・PLY・OBJ・FBX・USD を開ける読み取り専用のビューアーです。
+[Orca](https://github.com/stablyai/orca) の中で、GLB・glTF・STL・PLY・OBJ・FBX・USD・3MF を開ける読み取り専用のビューアーです。
 モデルを回して眺め、アニメーションを再生し、思ったとおりの大きさかをひと目で確かめられます。
 
 [![CI](https://github.com/momokun7/orca-3d-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/momokun7/orca-3d-viewer/actions/workflows/ci.yml)
@@ -26,14 +26,14 @@
 ## すぐに使う
 
 1. Orca で **設定 → プラグイン** を開き、「3D Viewer」を検索して **確認してインストール** を押し、インストールして有効にする。[プラグインのページ](https://www.onorca.dev/plugins/momokun7/orca-3d-viewer)の **Open in Orca** からも開ける。
-2. `.glb`・`.gltf`・`.stl`・`.ply`・`.obj`・`.fbx`・`.usdz`・`.usda`・`.usdc`・`.usd` のどれかを開く。
+2. `.glb`・`.gltf`・`.stl`・`.ply`・`.obj`・`.fbx`・`.usdz`・`.usda`・`.usdc`・`.usd`・`.3mf` のどれかを開く。
 3. ドラッグで回し、ホイールで近づく。
 
 権限は何も求めません。詳しくは [インストール](#インストール) と [使い方](#使い方) を見てください。
 
 ## 対応形式
 
-ひとつのビューアーで、7 つの形式を開けます。
+ひとつのビューアーで、8 つの形式を開けます。
 
 <table>
   <tr>
@@ -58,12 +58,12 @@
   </tr>
   <tr>
     <td width="33%"><img alt="USDZ の WaterBottle。金色のボトルに赤いふたと模様、黒いホルダーつき" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/formats/usd.png"></td>
-    <td width="33%"></td>
+    <td width="33%"><img alt="3MF の Dodeca Chain Loop。色とりどりの十二面体をつないだ輪の鎖" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/formats/3mf.png"></td>
     <td width="33%"></td>
   </tr>
   <tr>
     <td align="center"><b>USD</b>: WaterBottle</td>
-    <td></td>
+    <td align="center"><b>3MF</b>: Dodeca Chain Loop</td>
     <td></td>
   </tr>
 </table>
@@ -76,6 +76,7 @@
 | OBJ | `.obj` | 頂点の色(`.mtl` は読めない) | なし | メートルとみなして表示 | |
 | FBX | `.fbx` | 埋め込んだ模様だけ | あり | ファイルに書かれた単位 | バイナリの FBX 7.0(2011 年)以降 |
 | USD | `.usdz` `.usda` `.usdc` `.usd` | `.usdz` に入れた模様だけ | あり | ファイルに書かれた単位(書かれていなければセンチメートル) | テキスト(USDA)とバイナリ(USDC)の両方。`.usdz` は無圧縮のもの(USDZ の決まり) |
+| 3MF | `.3mf` | 材質の色、頂点の色、ファイルに入れた模様 | なし | ファイルに書かれた単位(書かれていなければミリメートル)、Z 軸が上 | 三角形のメッシュと格子(ビームラティス)。複数の性質を混ぜる multiproperties は非対応 |
 
 Draco や Meshopt で圧縮した glTF も開けます。KTX2 / Basis Universal 形式の模様も表示できます。
 
@@ -115,6 +116,25 @@ Draco や Meshopt で圧縮した glTF も開けます。KTX2 / Basis Universal 
 
 <img alt="ワイヤーフレームのボタンでバニーの網目が見え、グリッドと軸のボタンで床のグリッドが消える" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/inspect.gif" width="600">
 
+### 形を調べる
+
+面の向きが裏返っていないか、模様に隠れた形はどうか、骨組みはどう入っているかを、ツールバーのボタンで確かめられます。
+
+<table>
+  <tr>
+    <td width="33%"><img alt="右半分の面を裏返したスタンフォードバニー。裏返った面だけが赤く表示される" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/back-faces.png"></td>
+    <td width="33%"><img alt="模様と色を隠して、灰色の面だけで表示した BoomBox" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/plain.png"></td>
+    <td width="33%"><img alt="キツネの体の中に、骨組みがマゼンタの線で表示される" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/skeleton.png"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>裏面を赤で表示</b>: 裏返った面が赤くなる</td>
+    <td align="center"><b>テクスチャと色を隠す</b>: 形だけを灰色で見る</td>
+    <td align="center"><b>骨格</b>: 骨組みを線で表示(骨組みのあるモデルだけ)</td>
+  </tr>
+</table>
+
+裏面を赤で表示しても、閉じた正しい形なら赤は見えません。どのボタンもアニメーションの再生中に使えて、ワイヤーフレームと組み合わせることもできます。
+
 ### アニメーション
 
 アニメーションを再生・一時停止できます。アニメーションが複数あるモデルでは、一覧から選べます。
@@ -129,7 +149,7 @@ Draco や Meshopt で圧縮した glTF も開けます。KTX2 / Basis Universal 
 
 ### ライトとダーク
 
-最初はライトで表示されます。ツールバーの月のボタンで、ダークとライトを切り替えられます。テーマ・ワイヤーフレーム・グリッドの状態は、最後に選んだものを覚えていて、Orca を再起動しても引き継がれます(Orca 1.4.250 以降)。
+最初はライトで表示されます。ツールバーの月のボタンで、ダークとライトを切り替えられます。テーマと、ワイヤーフレーム・裏面・テクスチャと色・骨格・グリッドの状態は、最後に選んだものを覚えていて、Orca を再起動しても引き継がれます(Orca 1.4.250 以降)。
 
 <img alt="ツールバーの月のボタンを押すとダークになり、もう一度押すとライトに戻る" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/theme.gif" width="600">
 
@@ -181,7 +201,7 @@ Draco や Meshopt で圧縮した glTF も開けます。KTX2 / Basis Universal 
 | 横にずらす | 右ドラッグ、<kbd>Shift</kbd> + ドラッグ、または矢印キー |
 | 近づく・離れる | ホイール |
 | 視点をリセット | ツールバーの左端のボタン |
-| ワイヤーフレーム、グリッドと軸 | その隣の 2 つのボタン |
+| ワイヤーフレーム、裏面、テクスチャと色、骨格、グリッドと軸 | その隣の 5 つのボタン |
 | ライトとダーク | 月のボタン |
 | 詳細 | **i** のボタン |
 | アニメーション | 再生のボタンと一覧(アニメーションがあるモデルだけ) |
@@ -211,12 +231,14 @@ Khronos の [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Ass
 
 模様(テクスチャ)が別の画像ファイルに分かれていると、プラグインからは読めません。画面の下の欄に、読めなかったファイルの名前が表示されます。glTF は `.glb` で、FBX は模様を埋め込んで、USD は `.usdz` にまとめて書き出し直すと表示されます。OBJ の `.mtl` は読めないので、頂点に色があればその色、なければ標準の色で表示します。
 
+どのモデルも灰色になるときは、ツールバーの **テクスチャと色を隠す** が押されたままになっていないか確かめてください。
+
 </details>
 
 <details>
 <summary>大きさがおかしい</summary>
 
-STL はミリメートル、PLY と OBJ はメートルとみなして表示します(どれも、ファイルに単位を書かない形式です)。FBX と glTF は、ファイルに書かれた単位を使います。USD はファイルに書かれた単位(`metersPerUnit`)を使い、書かれていなければ USD の決まりどおりセンチメートルとみなして、そのことを下の欄に表示します。思った大きさから 1000 倍や 100 倍ずれているときは、書き出したときの単位を確かめてください。
+STL はミリメートル、PLY と OBJ はメートルとみなして表示します(どれも、ファイルに単位を書かない形式です)。FBX と glTF は、ファイルに書かれた単位を使います。3MF もファイルに書かれた単位を使い、書かれていなければ 3MF の決まりどおりミリメートルとみなします。USD はファイルに書かれた単位(`metersPerUnit`)を使い、書かれていなければ USD の決まりどおりセンチメートルとみなして、そのことを下の欄に表示します。思った大きさから 1000 倍や 100 倍ずれているときは、書き出したときの単位を確かめてください。
 
 </details>
 
@@ -241,7 +263,7 @@ STL はミリメートル、PLY と OBJ はメートルとみなして表示し�
 - **隔離された枠で動く**: Orca がプラグイン用に用意した隔離された枠の中で動きます。読み込めるものを厳しく絞る決まり(コンテンツセキュリティポリシー)のもとで、ネットワークにもつながりません。
 - **権限ゼロ**: マニフェストは何の権限も求めません。ワーカーも、コマンドも、ファイルへのアクセスもありません。
 - **読むだけ**: 文書を書き換えたり保存したりしません。モデルの中に書かれた URI(ほかのファイルやサイトの場所)も読みに行きません。
-- **開く前に確かめる**: どの形式も、展開する前に別のスレッドで大きさを確かめます。FBX の圧縮データは、少しずつ展開しながら大きさを数え、ファイルに書かれた大きさを超えた時点で止めます。USD のバイナリ形式(USDC)は、読み込みの段階ごとに、ファイルが求めるメモリと手間を先に見積もり、上限を超えるものは読む前に止めます。
+- **開く前に確かめる**: どの形式も、展開する前に別のスレッドで大きさを確かめます。FBX の圧縮データは、少しずつ展開しながら大きさを数え、ファイルに書かれた大きさを超えた時点で止めます。USD のバイナリ形式(USDC)は、読み込みの段階ごとに、ファイルが求めるメモリと手間を先に見積もり、上限を超えるものは読む前に止めます。3MF は、展開する前に中身の大きさの合計を数え、部品がお互いを含み合うものや、複製で数が膨れ上がるものを、組み立てる前に止めます。
 - **テストで守る**: CI で、Orca の枠と同じ決まりのもと、悪意のあるモデルや壊したモデルを読ませています。コミットしたビルド結果がソースから作り直せることも確かめています。
 
 詳しくは [SECURITY.md](../../SECURITY.md) を見てください。
@@ -270,16 +292,17 @@ Issue・ラベル・プロジェクトボード・マイルストーン・PR の
 
 [MIT](../../LICENSE)。同梱している three.js、meshoptimizer、fflate、Lucide(MIT / ISC)と Draco のデコーダー(Apache-2.0)は、それぞれのライセンスに従います。[THIRD_PARTY_NOTICES.txt](../../THIRD_PARTY_NOTICES.txt) を見てください。
 
-画像と GIF、プラグインのアイコン、Orca のプラグインのページの画像に使ったモデルは、次のところからお借りしています。どのモデルも、形式の変換・色付け(3DBenchy・アルマジロ・ティーポットの色は、私たちがファイルに書き込んだもの)・向きの調整は、私たちが行いました。
+画像と GIF、プラグインのアイコン、Orca のプラグインのページの画像に使ったモデルは、次のところからお借りしています。どのモデルも、形式の変換・色付け(3DBenchy・アルマジロ・ティーポットの色は、私たちがファイルに書き込んだもの)・向きの調整は、私たちが行いました。裏面の画像のバニーは、説明のために右半分の面を私たちが裏返したものです。
 
 | モデル | 使った場所 | 出典 | ライセンス |
 | --- | --- | --- | --- |
-| Stanford Bunny | 一番上の画像、機能の GIF、プラグインのアイコン、プラグインのページ | [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/)。Source: Stanford University Computer Graphics Laboratory | 出典を書いて、商用以外で使える |
+| Stanford Bunny | 一番上の画像、機能の GIF と裏面の画像、プラグインのアイコン、プラグインのページ | [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/)。Source: Stanford University Computer Graphics Laboratory | 出典を書いて、商用以外で使える |
 | Stanford Armadillo | PLY | 同上 | 同上 |
 | A Beautiful Game | GLB、プラグインのページ | Khronos [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets)。元のモデルは MaterialX Project、glTF への変換は Ed Mackey | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Corset | glTF | Khronos glTF Sample Assets、Microsoft | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| BoomBox | FBX、プラグインのページ | Khronos glTF Sample Assets、Microsoft | CC0 1.0 |
+| BoomBox | FBX、テクスチャと色を隠す画像、プラグインのページ | Khronos glTF Sample Assets、Microsoft | CC0 1.0 |
 | 3DBenchy | STL | [3DBenchy.com](https://www.3dbenchy.com/)、Creative Tools | CC0 1.0 |
 | Utah Teapot | OBJ | [McGuire Computer Graphics Archive](https://casual-effects.com/data)、Martin Newell(1975)、Kenzie Lamar | CC0 |
 | WaterBottle | USD | Khronos glTF Sample Assets、Microsoft | CC0 1.0 |
-| Fox | アニメーションの GIF、プラグインのページ | Khronos glTF Sample Assets。モデルは PixelMannen(CC0 1.0)、骨組みと動きは tomkranis、glTF への変換は @AsoboStudio と @scurest | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Dodeca Chain Loop | 3MF | [3MF Consortium の 3mf-samples](https://github.com/3MFConsortium/3mf-samples) | [BSD 2-Clause](https://github.com/3MFConsortium/3mf-samples/blob/master/LICENSE) |
+| Fox | アニメーションの GIF、骨格の画像、プラグインのページ | Khronos glTF Sample Assets。モデルは PixelMannen(CC0 1.0)、骨組みと動きは tomkranis、glTF への変換は @AsoboStudio と @scurest | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
