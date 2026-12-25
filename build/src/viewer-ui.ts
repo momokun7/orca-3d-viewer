@@ -245,20 +245,22 @@ export function createViewerUi(root: HTMLElement, t: Translate, locale: string, 
         guidesOn = last.guides
       }
       paused = false
-      setPressed(wireframe, wireframeOn)
       setPressed(guides, guidesOn)
       if (!summary.wireframeAvailable) {
         wireframeOn = false
         setPressed(wireframe, false)
       }
       // Why not saved: an unavailable toggle is off for this model only, and the choice holds for the next.
+      const wireframeShown = wireframeOn && summary.hasSurfaces
+      const backFacesShown = backFacesOn && summary.hasSurfaces
       const plainShown = plainOn && summary.hasSurfaceDetail
       const skeletonShown = skeletonOn && summary.hasSkeleton
-      setPressed(backFaces, backFacesOn)
+      setPressed(wireframe, wireframeShown)
+      setPressed(backFaces, backFacesShown)
       setPressed(plainSurfaces, plainShown)
       setPressed(skeleton, skeletonShown)
-      modelActions.setWireframe(wireframeOn)
-      modelActions.setBackFaces(backFacesOn)
+      modelActions.setWireframe(wireframeShown)
+      modelActions.setBackFaces(backFacesShown)
       modelActions.setPlainSurfaces(plainShown)
       modelActions.setSkeletonVisible(skeletonShown)
       modelActions.setGuidesVisible(guidesOn)
@@ -266,8 +268,10 @@ export function createViewerUi(root: HTMLElement, t: Translate, locale: string, 
       toolbar.hidden = false
       viewport.hidden = false
       setToolsEnabled(true)
-      wireframe.disabled = !summary.wireframeAvailable
-      wireframe.title = summary.wireframeAvailable ? t('wireframe') : t('wireframeTooLarge')
+      wireframe.disabled = !summary.wireframeAvailable || !summary.hasSurfaces
+      wireframe.title = !summary.hasSurfaces ? t('surfacesUnavailable') : summary.wireframeAvailable ? t('wireframe') : t('wireframeTooLarge')
+      backFaces.disabled = !summary.hasSurfaces
+      backFaces.title = summary.hasSurfaces ? t('backFaces') : t('surfacesUnavailable')
       plainSurfaces.disabled = !summary.hasSurfaceDetail
       plainSurfaces.title = summary.hasSurfaceDetail ? t('plainSurfaces') : t('plainSurfacesUnavailable')
       skeleton.disabled = !summary.hasSkeleton
@@ -292,7 +296,7 @@ export function createViewerUi(root: HTMLElement, t: Translate, locale: string, 
         t(key, { count: formatCount(count, locale) }, count)
       stats.textContent = [
         figure('vertices', counts.vertices),
-        figure('triangles', counts.triangles),
+        ...(counts.triangles > 0 || counts.points + counts.lineSegments === 0 ? [figure('triangles', counts.triangles)] : []),
         ...(counts.points > 0 ? [figure('points', counts.points)] : []),
         ...(counts.lineSegments > 0 ? [figure('lineSegments', counts.lineSegments)] : [])
       ].join(' · ')

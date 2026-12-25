@@ -79,6 +79,7 @@ export const PT: Messages = {
   plainSurfacesUnavailable: 'Este modelo não tem texturas nem cores para ocultar',
   skeleton: 'Esqueleto',
   skeletonUnavailable: 'Este modelo não tem esqueleto',
+  surfacesUnavailable: 'Este modelo não tem superfícies',
   guides: 'Grade e eixos',
   darkTheme: 'Tema escuro',
   details: 'Detalhes',

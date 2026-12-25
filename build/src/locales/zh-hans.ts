@@ -64,6 +64,7 @@ export const ZH_HANS: Messages = {
   plainSurfacesUnavailable: '此模型没有可隐藏的纹理或颜色',
   skeleton: '骨骼',
   skeletonUnavailable: '此模型没有骨骼',
+  surfacesUnavailable: '此模型没有表面',
   guides: '网格和坐标轴',
   darkTheme: '深色主题',
   details: '详情',

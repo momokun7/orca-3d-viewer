@@ -12,6 +12,8 @@ import {
   type Object3D,
   PerspectiveCamera,
   PMREMGenerator,
+  type Points,
+  type PointsMaterial,
   Scene,
   SkeletonHelper,
   type SkinnedMesh,
@@ -53,6 +55,8 @@ export type ModelSummary = {
   wireframeAvailable: boolean
   /** Whether the model has bones for the skeleton toggle to draw. */
   hasSkeleton: boolean
+  /** Whether the model has triangles for wireframe and back faces to act on; a point cloud has none. */
+  hasSurfaces: boolean
   /** Whether hiding textures and colors would change how the model looks. */
   hasSurfaceDetail: boolean
   dimensions: ModelDimensions
@@ -89,6 +93,8 @@ export type StageEvents = {
 
 // Why cap: past 2, each step multiplies the pixels shaded for little visible gain.
 export const MAX_PIXEL_RATIO = 2
+// Points keep this size in CSS pixels at any distance, so a cloud reads whatever its scale.
+const POINT_SIZE_PX = 2
 // Up to this much vertex work (morph targets count once each) the bounds follow the vertices, so
 // rotated parts are not overstated; past it, each geometry's own box is transformed instead.
 export const PRECISE_BOUNDS_WORK = 2_000_000
@@ -216,7 +222,7 @@ function hasOwnLights(root: Object3D): boolean {
   return found
 }
 
-function prepareForDisplay(root: Object3D, anisotropy: number): void {
+function prepareForDisplay(root: Object3D, anisotropy: number, pixelRatio: number): void {
   const measured = new Set<BufferGeometry>()
   root.traverse((node) => {
     // Why from the data: GLTFLoader takes these boxes from the file's min and max, which it never checks,
@@ -231,6 +237,12 @@ function prepareForDisplay(root: Object3D, anisotropy: number): void {
     if (geometry && Object.keys(geometry.morphAttributes).length > 0) node.frustumCulled = false
     // Why: a skinned mesh's bounds follow its bind pose, so animated limbs would be culled at the edges.
     if ((node as SkinnedMesh).isSkinnedMesh) node.frustumCulled = false
+    if ((node as Points).isPoints) {
+      for (const material of [(node as Points).material].flat() as PointsMaterial[]) {
+        material.sizeAttenuation = false
+        material.size = POINT_SIZE_PX * pixelRatio
+      }
+    }
   })
   const materials = collectMaterials(root)
   separateColorSpaces(materials)
@@ -406,7 +418,7 @@ export function createModelStage(host: HTMLElement, events: StageEvents): ModelS
       let summary: ModelSummary
       try {
         const stats = measureModel(model.scene)
-        prepareForDisplay(model.scene, anisotropy)
+        prepareForDisplay(model.scene, anisotropy, renderer.getPixelRatio())
         const { bounds, empty } = boundsOf(model.scene)
         const size = bounds.getSize(new Vector3())
         const extent = Math.max(size.x, size.y, size.z)
@@ -438,6 +450,7 @@ export function createModelStage(host: HTMLElement, events: StageEvents): ModelS
           stats,
           wireframeAvailable: stats.triangles * 3 + stats.lineSegments * 2 <= WIREFRAME_MAX_INDICES,
           hasSkeleton: next.skeleton !== null,
+          hasSurfaces: stats.triangles > 0,
           hasSurfaceDetail: hasSurfaceDetail(meshMaterials),
           dimensions: empty ? { width: 0, height: 0, depth: 0 } : guides.dimensions,
           gridCellSize: guides.gridCellSize,

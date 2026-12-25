@@ -79,6 +79,7 @@ export const RU: Messages = {
   plainSurfacesUnavailable: 'У этой модели нет текстур или цветов, которые можно скрыть',
   skeleton: 'Скелет',
   skeletonUnavailable: 'У этой модели нет скелета',
+  surfacesUnavailable: 'У этой модели нет поверхностей',
   guides: 'Сетка и оси',
   darkTheme: 'Тёмная тема',
   details: 'Подробности',

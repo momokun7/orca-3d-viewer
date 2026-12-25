@@ -42,6 +42,14 @@ export function asciiPly({ faces = [[0, 1, 2]], header }: { faces?: number[][]; 
   return `ply\n${lines.join('\n')}\nend_header\n${body.join('\n')}\n`
 }
 
+/** A PLY of colored points on a `side` × `side` grid over the unit square, with no face element. */
+export function pointCloudPly(side: number, [red, green, blue]: [number, number, number]): string {
+  const rows: string[] = []
+  for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) rows.push(`${x / (side - 1)} ${y / (side - 1)} 0 ${red} ${green} ${blue}`)
+  const header = ['format ascii 1.0', `element vertex ${rows.length}`, 'property float x', 'property float y', 'property float z']
+  return `ply\n${[...header, 'property uchar red', 'property uchar green', 'property uchar blue'].join('\n')}\nend_header\n${rows.join('\n')}\n`
+}
+
 export function binaryPly(faces: number[][] = [[0, 1, 2]], declaredFaces = faces.length): Uint8Array {
   const header = new TextEncoder().encode(
     `ply\nformat binary_little_endian 1.0\nelement vertex ${TRIANGLE.length}\nproperty float x\nproperty float y\nproperty float z\n` +

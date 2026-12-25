@@ -11,6 +11,8 @@ import {
   type Material,
   MeshStandardMaterial,
   type Object3D,
+  Points,
+  PointsMaterial,
   Texture
 } from 'three'
 import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js'
@@ -42,6 +44,13 @@ function surface(geometry: BufferGeometry): MeshStandardMaterial {
 function meshOf(geometry: BufferGeometry): Mesh {
   if (!geometry.hasAttribute('normal')) geometry.computeVertexNormals()
   return new Mesh(geometry, surface(geometry))
+}
+
+// Why points: PLYLoader indexes only the faces it reads, so a PLY without any is a point cloud.
+function plyObjectOf(geometry: BufferGeometry): Mesh | Points {
+  if (geometry.index) return meshOf(geometry)
+  const colored = geometry.hasAttribute('color')
+  return new Points(geometry, new PointsMaterial({ color: colored ? 0xffffff : SURFACE_COLOR, vertexColors: colored, sizeAttenuation: false }))
 }
 
 /** Gives every mesh of an OBJ the viewer's surface: its own materials live in .mtl files it cannot read. */
@@ -164,7 +173,7 @@ export async function parseMeshModel(format: MeshFormat, data: ArrayBuffer | str
       return { scene: scaled(meshOf(geometry), metersPerUnit, true), animations: [], otherSceneCount: 0, blockedFiles }
     }
     case 'ply':
-      return { scene: scaled(meshOf(new PLYLoader(manager).parse(bytes())), metersPerUnit), animations: [], otherSceneCount: 0, blockedFiles }
+      return { scene: scaled(plyObjectOf(new PLYLoader(manager).parse(bytes())), metersPerUnit), animations: [], otherSceneCount: 0, blockedFiles }
     case 'obj': {
       const group = new OBJLoader(manager).parse(text())
       resurface(group)

@@ -88,6 +88,7 @@ export const FR: Messages = {
   plainSurfacesUnavailable: 'Ce modèle n’a ni texture ni couleur à masquer',
   skeleton: 'Squelette',
   skeletonUnavailable: 'Ce modèle n’a pas de squelette',
+  surfacesUnavailable: 'Ce modèle n’a pas de surfaces',
   guides: 'Grille et axes',
   darkTheme: 'Thème sombre',
   details: 'Détails',

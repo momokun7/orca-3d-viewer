@@ -64,6 +64,7 @@ export const ZH_HANT: Messages = {
   plainSurfacesUnavailable: '此模型沒有可隱藏的紋理或顏色',
   skeleton: '骨架',
   skeletonUnavailable: '此模型沒有骨架',
+  surfacesUnavailable: '此模型沒有表面',
   guides: '網格與座標軸',
   darkTheme: '深色主題',
   details: '詳情',
