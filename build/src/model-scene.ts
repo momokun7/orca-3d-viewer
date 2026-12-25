@@ -192,8 +192,8 @@ function collectMeshMaterials(root: Object3D): Material[] {
   return [...materials]
 }
 
-// Amber over the grey surface and both themes, lighter at each bone's tip.
-const SKELETON_COLORS = [new Color(0xff8a00), new Color(0xffc247)] as const
+// Magenta, which few models use: it stands out over their colors, the grey surface and both themes.
+const SKELETON_COLORS = [new Color(0xd02bd9), new Color(0xf28cf7)] as const
 
 /** Lines from each bone to its parent, hidden until the toggle shows them, or null without bones. */
 function skeletonOf(root: Object3D): SkeletonHelper | null {
