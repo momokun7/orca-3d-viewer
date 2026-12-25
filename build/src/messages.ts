@@ -25,6 +25,7 @@ const EN = {
   webglUnavailable:
     'This 3D view needs WebGL, which is not available right now. Hardware acceleration may be turned off, or the GPU may have stopped responding.',
   renderFailed: 'The model was loaded but could not be drawn.',
+  tooLargeExtent: 'This model is too large to draw: it spans {{size}}.',
   truncated:
     'This GLB file is cut short: it has {{actual}} of the {{declared}} bytes its header declares. It may still be downloading or copying, or the transfer may have been interrupted.',
   unsupportedExtensions: 'This model requires glTF extensions the viewer does not support: {{extensions}}.',
@@ -109,6 +110,7 @@ const JA: Messages = {
   webglUnavailable:
     '3D の表示には WebGL が必要ですが、現在使えません。ハードウェア アクセラレーション(グラフィックスの高速化)がオフになっているか、GPU が応答していない可能性があります。',
   renderFailed: 'モデルは読み込めましたが、描画できませんでした。',
+  tooLargeExtent: 'このモデルは大きすぎるため、描画できません。差し渡しが {{size}} あります。',
   truncated:
     'この GLB ファイルは途中で切れています(ヘッダーでは {{declared}} バイトのはずが、{{actual}} バイトしかありません)。ダウンロードやコピーがまだ終わっていないか、途中で中断された可能性があります。',
   unsupportedExtensions: 'このモデルには、ビューアーが対応していない glTF 拡張機能が必要です: {{extensions}}',

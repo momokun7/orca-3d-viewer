@@ -13,6 +13,7 @@ export const TR: Messages = {
   webglUnavailable:
     '3D görünüm için WebGL gerekiyor, ancak WebGL şu anda kullanılamıyor. Grafik hızlandırma kapalı olabilir veya GPU yanıt vermiyor olabilir.',
   renderFailed: 'Model okundu, ancak çizilemedi.',
+  tooLargeExtent: 'Bu model çizilemeyecek kadar büyük: {{size}} boyunca uzanıyor.',
   truncated:
     'Bu GLB dosyası eksik: başlığa göre {{declared}} bayt olması gerekirken yalnızca {{actual}} bayt var. Dosya hâlâ indiriliyor ya da kopyalanıyor olabilir; aktarım yarıda da kesilmiş olabilir.',
   unsupportedExtensions: 'Bu model, görüntüleyicinin desteklemediği glTF uzantıları gerektiriyor: {{extensions}}.',

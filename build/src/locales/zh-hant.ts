@@ -11,6 +11,7 @@ export const ZH_HANT: Messages = {
   webglUnavailable:
     '3D 檢視需要 WebGL，但目前無法使用。可能是硬體加速已關閉，或 GPU 已停止回應。',
   renderFailed: '已讀取模型，但無法繪製畫面。',
+  tooLargeExtent: '此模型過大，無法繪製：跨度為 {{size}}。',
   truncated:
     'GLB 檔案不完整：標頭宣告 {{declared}} 位元組，實際只有 {{actual}} 位元組。檔案可能仍在下載或複製，也可能傳輸中斷了。',
   unsupportedExtensions: '此模型用到檢視器不支援的 glTF 擴充功能：{{extensions}}。',

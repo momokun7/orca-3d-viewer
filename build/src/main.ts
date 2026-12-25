@@ -1,4 +1,4 @@
-import { displayName, formatBytes, formatCount, nameList } from './display-format.ts'
+import { displayName, formatBytes, formatCount, lengthFormat, nameList } from './display-format.ts'
 import { type BudgetExcess, DECODE_ALLOWANCE_BYTES } from './gltf-budget.ts'
 import { decodedBytes, resetDecodeAllowance } from './decode-allowance.ts'
 import { type GltfModelData, gltfExternalResources } from './gltf-document-inspection.ts'
@@ -10,7 +10,7 @@ import type { Refusal } from './model-refusal.ts'
 import { resolveLocale } from './locale.ts'
 import { createTranslate } from './messages.ts'
 import { modelFormat } from './model-format.ts'
-import { createModelStage, type ModelStage, type ModelSummary } from './model-scene.ts'
+import { createModelStage, ModelExtentError, type ModelStage, type ModelSummary } from './model-scene.ts'
 import { editorFrame, type OrcaDocument } from './orca-editor-host.ts'
 import { UnreadableModelError } from './unreadable-model-error.ts'
 import { beginLoad, diagnosticsReport, endStep, finishLoad, type LoadRecord, noteError, noteMessage } from './viewer-diagnostics.ts'
@@ -258,6 +258,11 @@ async function load(orcaDocument: OrcaDocument): Promise<void> {
     target.playAnimation(0)
     lastShown = { summary, notices }
   } catch (error) {
+    if (error instanceof ModelExtentError) {
+      const lengths = lengthFormat([error.extent], locale)
+      fail(t('tooLargeExtent', { size: `${lengths.format(error.extent)} ${lengths.unit}` }), null, null)
+      return
+    }
     fail(t('renderFailed'), RENDER_FAILURE_LOG, error)
   }
 }

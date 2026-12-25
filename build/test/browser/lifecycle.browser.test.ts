@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { after, afterEach, beforeEach, describe, it } from 'node:test'
 import { CHECK_TIMEOUT_MS } from '../../src/model-check.ts'
+import { binaryStl } from '../fixtures/meshes.ts'
 import { dracoGlb, glb, triangleGltf } from '../fixtures/models.ts'
 import { assertContained } from './frame-assertions.ts'
 import { closeBrowser, type Frame, openFrame } from './harness.ts'
@@ -88,6 +89,16 @@ describe('saving the file again', () => {
     const whole = await frame.open({ bytes: glb(triangleGltf({ animationNames: ['Whole'] })) })
     assert.equal(whole.kind === 'model' && whole.notice, null)
     assert.equal(await frame.page.locator('.clip-name').innerText(), 'Whole')
+    assertContained(await frame.report())
+  })
+
+  it('refuses a model of astronomical size before drawing it, so the next file still opens', async () => {
+    // 1e24 mm across: drawn, it left software GL stuck on the frame and every later load waiting on it.
+    const huge = binaryStl([[[0, 0, 0], [1e24, 0, 0], [0, 1e24, 0]]])
+    const refused = await frame.open({ bytes: huge, fileType: '.stl' })
+    assert.equal(refused.kind, 'error')
+    assert.match(refused.kind === 'error' ? refused.message : '', /too large to draw: it spans .* km/)
+    assert.equal((await frame.open({ bytes: binaryStl(), fileType: '.stl' })).kind, 'model')
     assertContained(await frame.report())
   })
 
