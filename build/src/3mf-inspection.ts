@@ -40,7 +40,8 @@ const BEAM = { drawn: 96, numbers: 2 * (52 * 8 + 96) }
 const JOINT = { drawn: 240, numbers: 2 * (63 * 8 + 240) }
 const MIPMAPPED = 4 / 3
 
-const TAG = /<(\/?)([A-Za-z_][\w.:-]*)/g
+// Comments and CDATA come first, so the elements they hide are skipped as the DOM skips them.
+const TAG = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<(\/?)([A-Za-z_][\w.:-]*)/g
 const ATTRIBUTE = /\s*([A-Za-z_][\w.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/y
 const DECLARATION = /<!(DOCTYPE|ENTITY)/i
 
@@ -95,12 +96,11 @@ function attributes(text: string, from: number): Map<string, string> {
   return found
 }
 
-/** The XML as the loader's DOMParser keeps it: comments and CDATA hold no elements. */
 function readXml(name: string, bytes: Uint8Array): string {
   const text = new TextDecoder().decode(bytes)
   // Why refused: 3MF packages may not declare a DTD, and its entities would multiply the DOM.
   if (DECLARATION.test(text)) fail(`${name} declares a DTD, which 3MF does not allow`)
-  return text.replace(/<!--[\s\S]*?-->/g, '').replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '')
+  return text
 }
 
 /** The Target of each Relationship in a .rels part, in order. */
@@ -109,7 +109,7 @@ function relationshipTargets(name: string, bytes: Uint8Array): string[] {
   const targets: string[] = []
   TAG.lastIndex = 0
   for (let match = TAG.exec(text); match; match = TAG.exec(text)) {
-    if (match[1] || match[2].slice(match[2].indexOf(':') + 1) !== 'Relationship') continue
+    if (match[2] === undefined || match[1] || match[2].slice(match[2].indexOf(':') + 1) !== 'Relationship') continue
     const target = attributes(text, TAG.lastIndex).get('Target')
     if (target !== undefined) targets.push(target)
   }
@@ -136,6 +136,7 @@ function scanModel(name: string, bytes: Uint8Array, deadline: number, counts: { 
   let first = true
   TAG.lastIndex = 0
   for (let match = TAG.exec(text); match; match = TAG.exec(text)) {
+    if (match[2] === undefined) continue
     const closing = match[1] === '/'
     const tag = localName(match[2])
     if (closing) {

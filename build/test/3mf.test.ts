@@ -51,6 +51,8 @@ describe('3MF check', () => {
 
   it('refuses names the loader would look up and not find', () => {
     assert.match(reason(check(threeMf(model(object('1', triangleMesh()), ['9'])))), /build names object 9/)
+    const commented = model(object('1', triangleMesh()), ['1']).replace('</build>', '<!-- <item objectid="9"/> --></build>')
+    assert.equal(check(threeMf(commented)).refusal, null)
     assert.match(reason(check(threeMf(model(composite('1', ['9']), ['1'])))), /object 9 is named/)
     assert.match(reason(check(threeMf(model(object('1', ''), ['1'])))), /neither a mesh nor components/)
     assert.match(reason(check(threeMf(textured('/3D/Textures/missing.png')))), /missing\.png is not in the package/)
