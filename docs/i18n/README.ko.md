@@ -7,7 +7,7 @@
 
 # 3D Viewer for Orca
 
-[Orca](https://github.com/stablyai/orca)에서 GLB, glTF, STL, PLY, OBJ, FBX, USD 파일을 바로 열어 볼 수 있는 읽기 전용 뷰어입니다.
+[Orca](https://github.com/stablyai/orca)에서 GLB, glTF, STL, PLY, OBJ, FBX, USD, 3MF 파일을 바로 열어 볼 수 있는 읽기 전용 뷰어입니다.
 모델을 이리저리 돌려 보고, 애니메이션을 재생하고, 크기가 예상과 맞는지도 한눈에 확인할 수 있습니다.
 
 [![CI](https://github.com/momokun7/orca-3d-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/momokun7/orca-3d-viewer/actions/workflows/ci.yml)
@@ -26,14 +26,14 @@
 ## 빠른 시작
 
 1. Orca에서 **설정 → 플러그인**을 열고 **3D Viewer**를 검색해 **검토 후 설치**를 선택한 뒤, 설치하고 활성화합니다. [플러그인 페이지](https://www.onorca.dev/plugins/momokun7/orca-3d-viewer)의 **Open in Orca** 버튼으로도 열 수 있습니다.
-2. `.glb`, `.gltf`, `.stl`, `.ply`, `.obj`, `.fbx`, `.usdz`, `.usda`, `.usdc`, `.usd` 파일을 엽니다.
+2. `.glb`, `.gltf`, `.stl`, `.ply`, `.obj`, `.fbx`, `.usdz`, `.usda`, `.usdc`, `.usd`, `.3mf` 파일을 엽니다.
 3. 드래그하면 회전하고, 스크롤하면 확대/축소됩니다.
 
 별도의 권한은 요청하지 않습니다. 자세한 내용은 [설치](#설치)와 [사용법](#사용법)을 참고하세요.
 
 ## 지원 형식
 
-뷰어 하나로 일곱 가지 형식을 모두 열 수 있습니다.
+뷰어 하나로 여덟 가지 형식을 모두 열 수 있습니다.
 
 <table>
   <tr>
@@ -58,12 +58,12 @@
   </tr>
   <tr>
     <td width="33%"><img alt="USDZ로 된 WaterBottle. 빨간 뚜껑과 문양이 있는 금색 병이 검은 홀더에 끼워져 있음" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/formats/usd.png"></td>
-    <td width="33%"></td>
+    <td width="33%"><img alt="3MF 파일의 Dodeca Chain Loop. 알록달록한 십이면체를 이어 만든 고리 사슬" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/formats/3mf.png"></td>
     <td width="33%"></td>
   </tr>
   <tr>
     <td align="center"><b>USD</b>: WaterBottle</td>
-    <td></td>
+    <td align="center"><b>3MF</b>: Dodeca Chain Loop</td>
     <td></td>
   </tr>
 </table>
@@ -76,6 +76,7 @@
 | OBJ | `.obj` | 정점 색상(`.mtl`은 읽지 못함) | 미지원 | 미터로 간주 | |
 | FBX | `.fbx` | 내장된 텍스처만 | 지원 | 파일에 지정된 단위 | 바이너리 FBX 7.0(2011) 이상 |
 | USD | `.usdz` `.usda` `.usdc` `.usd` | `.usdz`에 넣은 텍스처만 | 지원 | 파일에 지정된 단위(지정되지 않았으면 센티미터) | 텍스트(USDA)와 바이너리(USDC) 모두. `.usdz`는 USDZ 규격대로 압축하지 않은 것만 |
+| 3MF | `.3mf` | 재질 색상, 정점 색상, 파일에 넣은 텍스처 | 미지원 | 파일에 지정된 단위(지정되지 않았으면 밀리미터), Z축이 위쪽 | 삼각형 메시와 격자(빔 래티스). 여러 속성을 섞는 multiproperties는 미지원 |
 
 Draco나 Meshopt로 압축한 glTF, KTX2 / Basis Universal 텍스처를 쓰는 모델도 열립니다.
 
@@ -115,6 +116,25 @@ Draco나 Meshopt로 압축한 glTF, KTX2 / Basis Universal 텍스처를 쓰는 �
 
 <img alt="와이어프레임 버튼을 누르면 Bunny의 메시가 드러나고, 이어서 그리드 및 축 버튼을 누르면 바닥 그리드가 사라집니다" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/inspect.gif" width="600">
 
+### 형태 살펴보기
+
+도구 모음의 버튼으로 면이 뒤집혀 있는지, 텍스처 아래의 형태는 어떤지, 뼈대가 어떻게 들어 있는지 확인할 수 있습니다.
+
+<table>
+  <tr>
+    <td width="33%"><img alt="오른쪽 절반의 면을 뒤집은 Stanford Bunny. 뒤집힌 면만 빨간색으로 표시된다" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/back-faces.png"></td>
+    <td width="33%"><img alt="텍스처와 색상을 숨기고 회색 면으로만 표시한 BoomBox" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/plain.png"></td>
+    <td width="33%"><img alt="여우의 몸속에 뼈대가 마젠타색 선으로 표시된다" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/skeleton.png"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>뒷면을 빨간색으로 표시</b>: 뒤집힌 면이 빨갛게 보인다</td>
+    <td align="center"><b>텍스처와 색상 숨기기</b>: 형태만 회색으로 본다</td>
+    <td align="center"><b>뼈대</b>: 뼈를 선으로 표시(뼈대가 있는 모델만)</td>
+  </tr>
+</table>
+
+닫혀 있고 올바른 모델이라면 빨간색은 보이지 않습니다. 모든 버튼은 애니메이션 재생 중에도 쓸 수 있고 와이어프레임과 함께 쓸 수도 있습니다.
+
 ### 애니메이션
 
 애니메이션을 재생하거나 일시 중지할 수 있습니다. 클립이 여러 개인 모델에서는 원하는 클립을 골라 볼 수 있습니다.
@@ -130,7 +150,7 @@ Draco나 Meshopt로 압축한 glTF, KTX2 / Basis Universal 텍스처를 쓰는 �
 ### 라이트 또는 다크
 
 뷰어는 처음에 라이트 테마로 열리며, 도구 모음의 달 버튼을 누를 때마다 다크 테마와 라이트 테마가 바뀝니다. 마지막으로 고른
-테마와 와이어프레임, 그리드 설정은 Orca를 다시 시작해도 그대로 유지됩니다(Orca 1.4.250 이상).
+테마와 와이어프레임, 뒷면, 텍스처, 뼈대, 그리드 설정은 Orca를 다시 시작해도 그대로 유지됩니다(Orca 1.4.250 이상).
 
 <img alt="도구 모음의 달 버튼을 누르면 뷰어가 다크 테마로 바뀌고, 한 번 더 누르면 라이트 테마로 돌아옵니다" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/theme.gif" width="600">
 
@@ -186,7 +206,7 @@ Draco나 Meshopt로 압축한 glTF, KTX2 / Basis Universal 텍스처를 쓰는 �
 | 이동 | 오른쪽 드래그, <kbd>Shift</kbd> + 드래그 또는 화살표 키 |
 | 확대/축소 | 스크롤 |
 | 보기 초기화 | 도구 모음의 첫 번째 버튼 |
-| 와이어프레임, 그리드 및 축 | 바로 옆의 버튼 |
+| 와이어프레임, 뒷면, 텍스처와 색상, 뼈대, 그리드 및 축 | 바로 옆의 버튼 5개 |
 | 라이트 또는 다크 | 달 버튼 |
 | 세부 정보 | **i** 버튼 |
 | 애니메이션 | 재생 버튼과 클립 메뉴(애니메이션이 있는 모델만) |
@@ -215,6 +235,8 @@ glTF 모델 152개를 모두 열어 보았습니다. three.js에 구현되지 �
 `.gltf`와 `.obj`는 텍스트 파일이라 소스(텍스트)로 열리기도 합니다. 편집기 탭에서 **3D**를 선택하세요.
 브라우저에서 실행한 Orca에서는 3D 보기를 쓸 수 없습니다.
 
+모든 모델이 회색으로 보인다면 도구 모음의 **텍스처와 색상 숨기기**가 켜져 있지 않은지 확인하세요.
+
 </details>
 
 <details>
@@ -223,6 +245,8 @@ glTF 모델 152개를 모두 열어 보았습니다. three.js에 구현되지 �
 플러그인은 별도 이미지 파일로 된 텍스처를 읽을 수 없습니다. 읽지 못한 파일의 이름은 상태 표시줄에 나옵니다.
 glTF라면 `.glb`로 저장하고, FBX라면 텍스처를 내장해서, USD라면 텍스처까지 `.usdz`로 묶어서 내보내세요. OBJ는 `.mtl`을 읽을 수 없으므로 정점 색상이 있으면
 그 색으로, 없으면 기본 색상으로 표시됩니다.
+
+3MF는 파일에 지정된 단위를 따르고, 지정되지 않았으면 3MF 규격대로 밀리미터로 간주합니다.
 
 </details>
 
@@ -259,7 +283,7 @@ glTF는 파일에 지정된 단위를 따릅니다. USD는 파일에 지정된 �
 - **권한 없음**: 매니페스트에서 아무 기능도 요청하지 않습니다. 워커, 명령, 파일 접근 모두 쓰지 않습니다.
 - **읽기 전용**: 문서를 편집하거나 저장하는 일이 없으며, 모델 안에 적힌 URI는 로더로 넘어가지 않습니다.
 - **먼저 검사**: 어떤 형식이든 디코딩에 앞서 별도 스레드에서 크기가 한도 안인지 검사합니다. FBX의 압축 배열은
-  조금씩 풀다가 선언된 크기를 넘는 즉시 멈춥니다. 바이너리 USD(USDC)는 단계별로 읽으며, 각 단계에 앞서 필요한 메모리와 작업량을 파일에서 미리 계산해 한도를 넘으면 읽기 전에 거부합니다.
+  조금씩 풀다가 선언된 크기를 넘는 즉시 멈춥니다. 바이너리 USD(USDC)는 단계별로 읽으며, 각 단계에 앞서 필요한 메모리와 작업량을 파일에서 미리 계산해 한도를 넘으면 읽기 전에 거부합니다. 3MF 패키지는 압축을 풀기 전에 모든 부분의 크기를 더해 보고, 서로를 포함하는 구성 요소나 복제로 한도를 넘게 불어나는 모델은 만들기 전에 거부합니다.
 - **테스트**: CI에서는 Orca와 같은 프레임 정책을 적용한 채 악의적으로 만든 모델과 퍼징으로 만든 모델을 뷰어에 넣어
   보고, 커밋된 번들을 소스에서 똑같이 다시 빌드할 수 있는지도 확인합니다.
 
@@ -295,16 +319,17 @@ npm run build
 (Apache-2.0)는 각각의 라이선스를 따릅니다. [THIRD_PARTY_NOTICES.txt](../../THIRD_PARTY_NOTICES.txt)를 참고하세요.
 
 이미지와 GIF, 플러그인 아이콘, Orca 플러그인 페이지의 이미지에 나오는 모델의 출처는 아래와 같습니다. 모든 사본은 형식 변환, 색상, 방향을 저희가 손보았습니다
-(3DBenchy, Armadillo, Teapot의 색상은 저희가 파일에 직접 기록한 것입니다).
+(3DBenchy, Armadillo, Teapot의 색상은 저희가 파일에 직접 기록한 것입니다). 뒷면 이미지의 Bunny는 기능을 보여 주기 위해 오른쪽 절반의 면을 저희가 뒤집은 것입니다.
 
 | 모델 | 사용한 곳 | 출처 | 라이선스 |
 | --- | --- | --- | --- |
-| Stanford Bunny | 대표 이미지, 기능 GIF, 플러그인 아이콘, 플러그인 페이지 | [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/). Source: Stanford University Computer Graphics Laboratory | 출처를 밝히면 비상업적 용도로 무료 사용 가능 |
+| Stanford Bunny | 대표 이미지, 기능 GIF와 뒷면 이미지, 플러그인 아이콘, 플러그인 페이지 | [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/). Source: Stanford University Computer Graphics Laboratory | 출처를 밝히면 비상업적 용도로 무료 사용 가능 |
 | Stanford Armadillo | PLY | 위와 같음 | 위와 같음 |
 | A Beautiful Game | GLB, 플러그인 페이지 | Khronos [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets). 원본 모델은 MaterialX Project, glTF 변환은 Ed Mackey | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Corset | glTF | Khronos glTF Sample Assets, Microsoft | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| BoomBox | FBX, 플러그인 페이지 | Khronos glTF Sample Assets, Microsoft | CC0 1.0 |
+| BoomBox | FBX, 텍스처를 숨긴 이미지, 플러그인 페이지 | Khronos glTF Sample Assets, Microsoft | CC0 1.0 |
 | 3DBenchy | STL | [3DBenchy.com](https://www.3dbenchy.com/), Creative Tools | CC0 1.0 |
 | Utah Teapot | OBJ | [McGuire Computer Graphics Archive](https://casual-effects.com/data), Martin Newell(1975), Kenzie Lamar | CC0 |
 | WaterBottle | USD | Khronos glTF Sample Assets, Microsoft | CC0 1.0 |
-| Fox | 애니메이션 GIF, 플러그인 페이지 | Khronos glTF Sample Assets. 모델은 PixelMannen(CC0 1.0), 리깅과 애니메이션은 tomkranis, glTF 변환은 @AsoboStudio와 @scurest | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Dodeca Chain Loop | 3MF | [3mf-samples](https://github.com/3MFConsortium/3mf-samples), 3MF Consortium | [BSD 2-Clause](https://github.com/3MFConsortium/3mf-samples/blob/master/LICENSE) |
+| Fox | 애니메이션 GIF, 뼈대 이미지, 플러그인 페이지 | Khronos glTF Sample Assets. 모델은 PixelMannen(CC0 1.0), 리깅과 애니메이션은 tomkranis, glTF 변환은 @AsoboStudio와 @scurest | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |

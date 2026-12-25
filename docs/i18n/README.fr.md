@@ -7,7 +7,7 @@
 
 # 3D Viewer for Orca
 
-Une visionneuse en lecture seule pour [Orca](https://github.com/stablyai/orca), qui ouvre les fichiers GLB, glTF, STL, PLY, OBJ, FBX et USD.
+Une visionneuse en lecture seule pour [Orca](https://github.com/stablyai/orca), qui ouvre les fichiers GLB, glTF, STL, PLY, OBJ, FBX, USD et 3MF.
 Faites tourner le modèle, lisez ses animations et vérifiez d’un coup d’œil qu’il a bien la taille attendue.
 
 [![CI](https://github.com/momokun7/orca-3d-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/momokun7/orca-3d-viewer/actions/workflows/ci.yml)
@@ -26,14 +26,14 @@ Faites tourner le modèle, lisez ses animations et vérifiez d’un coup d’œi
 ## Démarrage rapide
 
 1. Dans Orca, ouvrez **Paramètres → Plugins**, recherchez **3D Viewer**, cliquez sur **Vérifier et installer**, puis installez et activez le plugin. Le bouton **Open in Orca** de la [page du plugin](https://www.onorca.dev/plugins/momokun7/orca-3d-viewer) l’ouvre aussi.
-2. Ouvrez un fichier `.glb`, `.gltf`, `.stl`, `.ply`, `.obj`, `.fbx`, `.usdz`, `.usda`, `.usdc` ou `.usd`.
+2. Ouvrez un fichier `.glb`, `.gltf`, `.stl`, `.ply`, `.obj`, `.fbx`, `.usdz`, `.usda`, `.usdc`, `.usd` ou `.3mf`.
 3. Faites glisser la souris pour tourner autour du modèle, et zoomez avec la molette.
 
 Aucune autorisation n’est requise. Pour en savoir plus, consultez [Installation](#installation) et [Utilisation](#utilisation).
 
 ## Formats
 
-Une seule visionneuse pour sept formats.
+Une seule visionneuse pour huit formats.
 
 <table>
   <tr>
@@ -58,12 +58,12 @@ Une seule visionneuse pour sept formats.
   </tr>
   <tr>
     <td width="33%"><img alt="WaterBottle au format USDZ : une bouteille dorée au bouchon et à l’emblème rouges, dans un support noir" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/formats/usd.png"></td>
-    <td width="33%"></td>
+    <td width="33%"><img alt="Dodeca Chain Loop dans un fichier 3MF : un anneau de dodécaèdres colorés enchaînés" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/formats/3mf.png"></td>
     <td width="33%"></td>
   </tr>
   <tr>
     <td align="center"><b>USD</b> : WaterBottle</td>
-    <td></td>
+    <td align="center"><b>3MF</b> : Dodeca Chain Loop</td>
     <td></td>
   </tr>
 </table>
@@ -76,6 +76,7 @@ Une seule visionneuse pour sept formats.
 | OBJ | `.obj` | Couleurs de sommets (le `.mtl` n’est pas lu) | Non | Affichage en mètres | |
 | FBX | `.fbx` | Textures intégrées uniquement | Oui | Unité indiquée dans le fichier | FBX binaire 7.0 (2011) et versions ultérieures |
 | USD | `.usdz` `.usda` `.usdc` `.usd` | Textures contenues dans le `.usdz` uniquement | Oui | Unité indiquée dans le fichier (centimètres si aucune n’est indiquée) | Texte (USDA) et binaire (USDC). Le `.usdz` doit être non compressé, comme l’exige USDZ |
+| 3MF | `.3mf` | Couleurs de matériau, couleurs de sommet et textures contenues dans le fichier | Non | Unité indiquée dans le fichier (millimètres si aucune n’est indiquée), axe Z vers le haut | Maillages de triangles et treillis (beam lattice). Les multiproperties, qui mélangent plusieurs propriétés, ne sont pas prises en charge |
 
 Les fichiers glTF compressés avec Draco ou Meshopt, ainsi que les textures KTX2 / Basis Universal, sont également pris en charge.
 
@@ -115,6 +116,25 @@ Affichez le maillage seul, sous forme de lignes, ou masquez la grille et les axe
 
 <img alt="Le bouton Filaire fait apparaître le maillage du lapin, puis le bouton Grille et axes masque la grille au sol" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/inspect.gif" width="600">
 
+### Examiner la forme
+
+Des boutons de la barre d’outils montrent si des faces sont retournées, à quoi ressemble la forme sous ses textures et comment le squelette s’y loge.
+
+<table>
+  <tr>
+    <td width="33%"><img alt="Le Stanford Bunny avec les faces de sa moitié droite retournées ; seules les faces retournées sont en rouge" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/back-faces.png"></td>
+    <td width="33%"><img alt="Le BoomBox affiché comme une simple surface grise, sans textures ni couleurs" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/plain.png"></td>
+    <td width="33%"><img alt="Le renard avec son squelette tracé en lignes magenta à l’intérieur du corps" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/skeleton.png"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Faces arrière en rouge</b> : les faces retournées deviennent rouges</td>
+    <td align="center"><b>Masquer les textures et les couleurs</b> : la forme seule, en gris</td>
+    <td align="center"><b>Squelette</b> : les os en lignes (modèles avec squelette)</td>
+  </tr>
+</table>
+
+Un modèle fermé et correct ne montre aucun rouge. Tous les boutons fonctionnent pendant la lecture d’une animation et se combinent avec le mode filaire.
+
 ### Animations
 
 Lancez ou mettez en pause l’animation et, si le modèle en contient plusieurs, choisissez le clip à lire.
@@ -130,7 +150,7 @@ Dès que vous enregistrez le fichier, la vue affiche la nouvelle version, sans t
 ### Clair ou sombre
 
 La visionneuse s’ouvre en thème clair ; le bouton en forme de lune de la barre d’outils active ou désactive le **Thème sombre**.
-Le thème, le mode filaire et l’affichage de la grille choisis en dernier sont conservés, même après un redémarrage d’Orca
+Le thème, le mode filaire, les faces arrière, les textures, le squelette et l’affichage de la grille choisis en dernier sont conservés, même après un redémarrage d’Orca
 (Orca 1.4.250 et versions ultérieures).
 
 <img alt="Un clic sur le bouton en forme de lune de la barre d’outils passe la visionneuse en thème sombre, un second clic la ramène en thème clair" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/theme.gif" width="600">
@@ -187,7 +207,7 @@ l’onglet de l’éditeur permet de passer de **Source** (le texte) à **3D**, 
 | Panoramique | Faire glisser avec le bouton droit, <kbd>Shift</kbd> + glisser, ou touches fléchées |
 | Zoom | Molette |
 | Réinitialiser la vue | Premier bouton de la barre d’outils |
-| Filaire, grille et axes | Boutons suivants |
+| Filaire, faces arrière, textures et couleurs, squelette, grille et axes | Les cinq boutons suivants |
 | Clair ou sombre | Bouton en forme de lune |
 | Détails | Bouton **i** |
 | Animations | Bouton de lecture et menu des clips, si le modèle en contient |
@@ -218,6 +238,8 @@ l’exception de trois qui nécessitent une extension non implémentée par thre
 Les fichiers `.gltf` et `.obj` étant des fichiers texte, ils peuvent s’ouvrir en mode Source (le texte). Sélectionnez **3D** dans
 l’onglet de l’éditeur. La 3D n’est pas disponible dans la version navigateur d’Orca.
 
+Si tous les modèles apparaissent en gris, vérifiez que **Masquer les textures et les couleurs** n’est pas resté activé dans la barre d’outils.
+
 </details>
 
 <details>
@@ -226,6 +248,8 @@ l’onglet de l’éditeur. La 3D n’est pas disponible dans la version navigat
 Un plugin ne peut pas lire les textures contenues dans des fichiers image séparés ; la barre d’état indique les fichiers qui
 n’ont pas pu être lus. Pour un glTF, utilisez un `.glb` ; pour un FBX, exportez-le avec les textures intégrées ; pour un USD, exportez un `.usdz` qui contient les textures. Le `.mtl`
 d’un OBJ n’étant pas lu, l’OBJ s’affiche avec ses couleurs de sommets s’il en possède, sinon avec une couleur par défaut.
+
+Les fichiers 3MF utilisent l’unité indiquée dans le fichier ; si aucune n’est indiquée, le modèle est considéré en millimètres, comme le prévoit 3MF.
 
 </details>
 
@@ -263,7 +287,7 @@ Un modèle 3D est une donnée non fiable : la visionneuse est donc conçue pour
 - **Sans autorisation** : le manifeste ne demande aucune capacité (ni worker, ni commandes, ni accès aux fichiers).
 - **En lecture seule** : elle ne modifie et n’enregistre jamais le document, et les URI contenues dans un modèle ne sont jamais transmises à un chargeur.
 - **Vérifiée en amont** : avant tout décodage, chaque format est contrôlé par rapport à des limites de taille, dans un thread séparé.
-  Les tableaux compressés des fichiers FBX sont décompressés par petits blocs, et l’opération s’arrête dès qu’ils dépassent leur taille déclarée. Les couches USD binaires (USDC) sont lues étape par étape : avant chacune, la mémoire et le travail qu’elle demande sont estimés à partir du fichier, et un fichier qui dépasse les limites est refusé avant d’être lu.
+  Les tableaux compressés des fichiers FBX sont décompressés par petits blocs, et l’opération s’arrête dès qu’ils dépassent leur taille déclarée. Les couches USD binaires (USDC) sont lues étape par étape : avant chacune, la mémoire et le travail qu’elle demande sont estimés à partir du fichier, et un fichier qui dépasse les limites est refusé avant d’être lu. Pour un paquet 3MF, la taille de toutes ses parties est additionnée avant toute décompression, et les composants qui se contiennent les uns les autres, ou les copies qui dépasseraient les limites, sont refusés avant la construction du modèle.
 - **Testée** : la CI exécute la visionneuse sous la politique de cadre d’Orca avec des modèles malveillants ou générés par fuzzing,
   et vérifie que le bundle versionné peut être reproduit à partir des sources.
 
@@ -300,16 +324,17 @@ Draco (Apache-2.0), restent soumises à leur propre licence ; voir [THIRD_PARTY
 
 Les modèles présentés dans les images et les GIF, dans l’icône du plugin et dans les images de la page du plugin dans Orca proviennent des sources ci-dessous. Sur chaque copie, nous avons converti le
 format, appliqué les couleurs (celles de 3DBenchy, de l’Armadillo et de la théière ont été écrites dans le fichier par nos soins)
-et ajusté l’orientation.
+et ajusté l’orientation. Pour l’image des faces arrière, nous avons nous-mêmes retourné les faces de la moitié droite du Bunny, pour illustrer la fonction.
 
 | Modèle | Utilisé dans | Source | Licence |
 | --- | --- | --- | --- |
-| Stanford Bunny | Image principale, GIF des fonctionnalités, icône du plugin, page du plugin | [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/). Source : Stanford University Computer Graphics Laboratory | Libre pour un usage non commercial, avec mention de la source |
+| Stanford Bunny | Image principale, GIF des fonctionnalités et image des faces arrière, icône du plugin, page du plugin | [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/). Source : Stanford University Computer Graphics Laboratory | Libre pour un usage non commercial, avec mention de la source |
 | Stanford Armadillo | PLY | Idem | Idem |
 | A Beautiful Game | GLB, page du plugin | Khronos [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets). Modèle original du MaterialX Project, converti en glTF par Ed Mackey | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Corset | glTF | Khronos glTF Sample Assets, Microsoft | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| BoomBox | FBX, page du plugin | Khronos glTF Sample Assets, Microsoft | CC0 1.0 |
+| BoomBox | FBX, image sans textures, page du plugin | Khronos glTF Sample Assets, Microsoft | CC0 1.0 |
 | 3DBenchy | STL | [3DBenchy.com](https://www.3dbenchy.com/), Creative Tools | CC0 1.0 |
 | Utah Teapot | OBJ | [McGuire Computer Graphics Archive](https://casual-effects.com/data), Martin Newell (1975), Kenzie Lamar | CC0 |
 | WaterBottle | USD | Khronos glTF Sample Assets, Microsoft | CC0 1.0 |
-| Fox | GIF d’animation, page du plugin | Khronos glTF Sample Assets. Modèle de PixelMannen (CC0 1.0), rigging et animation par tomkranis, conversion en glTF par @AsoboStudio et @scurest | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Dodeca Chain Loop | 3MF | [3mf-samples](https://github.com/3MFConsortium/3mf-samples), 3MF Consortium | [BSD 2-Clause](https://github.com/3MFConsortium/3mf-samples/blob/master/LICENSE) |
+| Fox | GIF d’animation, image du squelette, page du plugin | Khronos glTF Sample Assets. Modèle de PixelMannen (CC0 1.0), rigging et animation par tomkranis, conversion en glTF par @AsoboStudio et @scurest | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |

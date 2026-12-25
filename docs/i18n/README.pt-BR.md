@@ -7,7 +7,7 @@
 
 # 3D Viewer for Orca
 
-Um visualizador somente leitura para o [Orca](https://github.com/stablyai/orca) que abre arquivos GLB, glTF, STL, PLY, OBJ, FBX e USD.
+Um visualizador somente leitura para o [Orca](https://github.com/stablyai/orca) que abre arquivos GLB, glTF, STL, PLY, OBJ, FBX, USD e 3MF.
 Gire ao redor do modelo, reproduza as animações e confira num piscar de olhos se ele tem mesmo o tamanho que você imagina.
 
 [![CI](https://github.com/momokun7/orca-3d-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/momokun7/orca-3d-viewer/actions/workflows/ci.yml)
@@ -26,14 +26,14 @@ Gire ao redor do modelo, reproduza as animações e confira num piscar de olhos 
 ## Início rápido
 
 1. No Orca, abra **Configurações → Plugins**, pesquise **3D Viewer**, clique em **Revisar e instalar** e depois instale e ative o plugin. O botão **Open in Orca** na [página do plugin](https://www.onorca.dev/plugins/momokun7/orca-3d-viewer) também o abre.
-2. Abra um arquivo `.glb`, `.gltf`, `.stl`, `.ply`, `.obj`, `.fbx`, `.usdz`, `.usda`, `.usdc` ou `.usd`.
+2. Abra um arquivo `.glb`, `.gltf`, `.stl`, `.ply`, `.obj`, `.fbx`, `.usdz`, `.usda`, `.usdc`, `.usd` ou `.3mf`.
 3. Arraste para girar e use a roda do mouse para aproximar ou afastar.
 
 O plugin não pede nenhuma permissão. Para mais detalhes, veja [Instalação](#instalação) e [Uso](#uso).
 
 ## Formatos
 
-Sete formatos em um só visualizador.
+Oito formatos em um só visualizador.
 
 <table>
   <tr>
@@ -58,12 +58,12 @@ Sete formatos em um só visualizador.
   </tr>
   <tr>
     <td width="33%"><img alt="WaterBottle em USDZ: uma garrafa dourada com tampa e emblema vermelhos, em um suporte preto" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/formats/usd.png"></td>
-    <td width="33%"></td>
+    <td width="33%"><img alt="Dodeca Chain Loop em um arquivo 3MF: um anel de dodecaedros coloridos encadeados" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/formats/3mf.png"></td>
     <td width="33%"></td>
   </tr>
   <tr>
     <td align="center"><b>USD</b>: WaterBottle</td>
-    <td></td>
+    <td align="center"><b>3MF</b>: Dodeca Chain Loop</td>
     <td></td>
   </tr>
 </table>
@@ -76,6 +76,7 @@ Sete formatos em um só visualizador.
 | OBJ | `.obj` | Cores de vértice (o `.mtl` não é lido) | Não | Exibido em metros | |
 | FBX | `.fbx` | Só texturas incorporadas | Sim | A unidade declarada no arquivo | FBX binário 7.0 (2011) ou mais recente |
 | USD | `.usdz` `.usda` `.usdc` `.usd` | Só texturas incluídas no `.usdz` | Sim | A unidade declarada no arquivo (centímetros, se não houver) | Texto (USDA) e binário (USDC). O `.usdz` precisa estar sem compressão, como exige o USDZ |
+| 3MF | `.3mf` | Cores de material, cores de vértice e texturas incluídas no arquivo | Não | A unidade declarada no arquivo (milímetros, se não houver), Z para cima | Malhas de triângulos e treliças (beam lattice). Multiproperties, que misturam várias propriedades, não são suportadas |
 
 Também abrem glTF comprimido com Draco ou Meshopt e texturas KTX2 / Basis Universal.
 
@@ -116,6 +117,25 @@ status.
 
 <img alt="O botão Wireframe mostra a malha do coelho e, em seguida, o botão Grade e eixos oculta a grade do chão" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/inspect.gif" width="600">
 
+### Examinar a forma
+
+Botões da barra de ferramentas mostram se há faces invertidas, como é a forma sob as texturas e como o esqueleto se encaixa por dentro.
+
+<table>
+  <tr>
+    <td width="33%"><img alt="O Stanford Bunny com as faces da metade direita invertidas; só as faces invertidas aparecem em vermelho" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/back-faces.png"></td>
+    <td width="33%"><img alt="O BoomBox mostrado como uma superfície cinza lisa, sem texturas nem cores" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/plain.png"></td>
+    <td width="33%"><img alt="A raposa com o esqueleto desenhado em linhas magenta dentro do corpo" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/skeleton.png"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Faces traseiras em vermelho</b>: faces invertidas ficam vermelhas</td>
+    <td align="center"><b>Ocultar texturas e cores</b>: só a forma, em cinza</td>
+    <td align="center"><b>Esqueleto</b>: os ossos como linhas (modelos com esqueleto)</td>
+  </tr>
+</table>
+
+Um modelo fechado e correto não mostra vermelho. Todos os botões funcionam enquanto uma animação toca e podem ser combinados com o wireframe.
+
 ### Animações
 
 Reproduza, pause e, se o modelo tiver mais de um clipe, escolha qual quer ver.
@@ -131,7 +151,7 @@ Salvou o arquivo, a visualização já mostra a nova versão, e a câmera contin
 ### Claro ou escuro
 
 O visualizador abre no tema claro, e o botão da lua na barra de ferramentas alterna entre o claro e o escuro. A
-última escolha de tema, wireframe e grade fica salva, mesmo depois de reiniciar o Orca (Orca 1.4.250 ou mais
+última escolha de tema, wireframe, faces traseiras, texturas, esqueleto e grade fica salva, mesmo depois de reiniciar o Orca (Orca 1.4.250 ou mais
 recente).
 
 <img alt="Um clique no botão da lua da barra de ferramentas escurece o visualizador, e outro clique o deixa claro de novo" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/theme.gif" width="600">
@@ -189,7 +209,7 @@ texto, a aba do editor permite alternar entre **Origem** (o texto) e **3D**.
 | Deslocar | Arrastar com o botão direito, <kbd>Shift</kbd> + arrastar ou as setas do teclado |
 | Zoom | Roda do mouse |
 | Redefinir exibição | O primeiro botão da barra de ferramentas |
-| Wireframe, grade e eixos | Os botões logo ao lado |
+| Wireframe, faces traseiras, texturas e cores, esqueleto, grade e eixos | Os cinco botões logo ao lado |
 | Claro ou escuro | O botão da lua |
 | Detalhes | O botão **i** |
 | Animações | O botão de reproduzir e o menu de clipes, quando o modelo tem animações |
@@ -220,6 +240,8 @@ dependem de uma extensão que o three.js não implementa.
 Como `.gltf` e `.obj` são arquivos de texto, eles podem abrir em Origem (o texto). Escolha **3D** na aba do editor.
 No Orca pelo navegador, a visualização 3D não está disponível.
 
+Se todos os modelos aparecerem cinza, confira se **Ocultar texturas e cores** não ficou ativado na barra de ferramentas.
+
 </details>
 
 <details>
@@ -228,6 +250,8 @@ No Orca pelo navegador, a visualização 3D não está disponível.
 Plugins não conseguem ler texturas em arquivos de imagem separados; a barra de status mostra os nomes dos arquivos que
 ficaram de fora. No caso do glTF, use um `.glb`; no do FBX, exporte com as texturas incorporadas; no do USD, exporte um `.usdz` com as texturas dentro. Como o `.mtl` de
 um OBJ não é lido, o modelo aparece com as cores de vértice, se houver, ou com uma cor padrão.
+
+O 3MF usa a unidade declarada no arquivo; se não houver, o modelo é considerado em milímetros, como define o 3MF.
 
 </details>
 
@@ -267,7 +291,7 @@ atacante.
 - **Somente leitura**: nunca edita nem salva o documento, e as URIs contidas em um modelo nunca chegam a um loader.
 - **Verificado antes**: em todos os formatos, os limites de tamanho são conferidos em uma thread separada, antes de
   qualquer decodificação. Os arrays comprimidos do FBX são descomprimidos aos poucos, e o processo é interrompido
-  assim que passam do tamanho declarado. Camadas USD binárias (USDC) são lidas por etapas: antes de cada uma, a memória e o trabalho que ela exige são estimados a partir do arquivo, e um arquivo acima dos limites é recusado antes de ser lido.
+  assim que passam do tamanho declarado. Camadas USD binárias (USDC) são lidas por etapas: antes de cada uma, a memória e o trabalho que ela exige são estimados a partir do arquivo, e um arquivo acima dos limites é recusado antes de ser lido. Num pacote 3MF, o tamanho de todas as partes é somado antes de qualquer descompactação, e componentes que contêm uns aos outros, ou cópias que passariam dos limites, são recusados antes de o modelo ser montado.
 - **Testado**: a CI roda o visualizador sob a política de frame do Orca com modelos maliciosos e gerados por fuzzing,
   e verifica se o bundle commitado pode ser reproduzido a partir do código-fonte.
 
@@ -305,16 +329,17 @@ decodificador Draco (Apache-2.0), mantêm suas próprias licenças; veja o [THIR
 
 Os modelos que aparecem nas imagens e nos GIFs, no ícone do plugin e nas imagens da página do plugin no Orca vêm das fontes abaixo. Em todas as cópias, a conversão de formato, as
 cores (no 3DBenchy, no Armadillo e no Teapot, fomos nós que as gravamos no arquivo) e a orientação foram alteradas por
-nós.
+nós. Na imagem das faces traseiras, fomos nós que invertemos as faces da metade direita do Bunny, para mostrar o recurso.
 
 | Modelo | Usado em | Fonte | Licença |
 | --- | --- | --- | --- |
-| Stanford Bunny | Imagem principal, GIFs dos recursos, ícone do plugin, página do plugin | [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/). Fonte: Stanford University Computer Graphics Laboratory | Uso não comercial livre, com crédito |
+| Stanford Bunny | Imagem principal, GIFs dos recursos e imagem das faces traseiras, ícone do plugin, página do plugin | [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/). Fonte: Stanford University Computer Graphics Laboratory | Uso não comercial livre, com crédito |
 | Stanford Armadillo | PLY | Idem | Idem |
 | A Beautiful Game | GLB, página do plugin | Khronos [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets). Modelo original do MaterialX Project, conversão para glTF de Ed Mackey | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Corset | glTF | Khronos glTF Sample Assets, Microsoft | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| BoomBox | FBX, página do plugin | Khronos glTF Sample Assets, Microsoft | CC0 1.0 |
+| BoomBox | FBX, imagem sem texturas, página do plugin | Khronos glTF Sample Assets, Microsoft | CC0 1.0 |
 | 3DBenchy | STL | [3DBenchy.com](https://www.3dbenchy.com/), Creative Tools | CC0 1.0 |
 | Utah Teapot | OBJ | [McGuire Computer Graphics Archive](https://casual-effects.com/data), Martin Newell (1975), Kenzie Lamar | CC0 |
 | WaterBottle | USD | Khronos glTF Sample Assets, Microsoft | CC0 1.0 |
-| Fox | GIF das animações, página do plugin | Khronos glTF Sample Assets. Modelo de PixelMannen (CC0 1.0), rigging e animação de tomkranis, conversão para glTF de @AsoboStudio e @scurest | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Dodeca Chain Loop | 3MF | [3mf-samples](https://github.com/3MFConsortium/3mf-samples), 3MF Consortium | [BSD 2-Clause](https://github.com/3MFConsortium/3mf-samples/blob/master/LICENSE) |
+| Fox | GIF das animações, imagem do esqueleto, página do plugin | Khronos glTF Sample Assets. Modelo de PixelMannen (CC0 1.0), rigging e animação de tomkranis, conversão para glTF de @AsoboStudio e @scurest | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |

@@ -7,7 +7,7 @@
 
 # 3D Viewer for Orca
 
-这是一款 [Orca](https://github.com/stablyai/orca) 插件，以只读方式打开 GLB、glTF、STL、PLY、OBJ、FBX 和 USD 模型。
+这是一款 [Orca](https://github.com/stablyai/orca) 插件，以只读方式打开 GLB、glTF、STL、PLY、OBJ、FBX、USD 和 3MF 模型。
 你可以绕着模型旋转查看、播放动画，还能一眼看出模型尺寸对不对。
 
 [![CI](https://github.com/momokun7/orca-3d-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/momokun7/orca-3d-viewer/actions/workflows/ci.yml)
@@ -26,14 +26,14 @@
 ## 快速开始
 
 1. 在 Orca 中打开 **设置 → 插件**，搜索 **3D Viewer**，点击 **审核并安装**，然后安装并启用。也可以通过[插件页面](https://www.onorca.dev/plugins/momokun7/orca-3d-viewer)上的 **Open in Orca** 按钮打开。
-2. 打开任意一个 `.glb`、`.gltf`、`.stl`、`.ply`、`.obj`、`.fbx`、`.usdz`、`.usda`、`.usdc` 或 `.usd` 文件。
+2. 打开任意一个 `.glb`、`.gltf`、`.stl`、`.ply`、`.obj`、`.fbx`、`.usdz`、`.usda`、`.usdc`、`.usd` 或 `.3mf` 文件。
 3. 拖动鼠标旋转视角，滚动滚轮缩放。
 
 插件不需要任何权限。更多说明见 [安装](#安装) 和 [使用方法](#使用方法)。
 
 ## 支持的格式
 
-一个查看器，支持七种格式。
+一个查看器，支持八种格式。
 
 <table>
   <tr>
@@ -58,12 +58,12 @@
   </tr>
   <tr>
     <td width="33%"><img alt="USDZ 格式的 WaterBottle：金色瓶身，红色瓶盖和标志，套在黑色底座中" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/formats/usd.png"></td>
-    <td width="33%"></td>
+    <td width="33%"><img alt="3MF 文件中的 Dodeca Chain Loop：由彩色十二面体相扣而成的环形链条" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/formats/3mf.png"></td>
     <td width="33%"></td>
   </tr>
   <tr>
     <td align="center"><b>USD</b>: WaterBottle</td>
-    <td></td>
+    <td align="center"><b>3MF</b>: Dodeca Chain Loop</td>
     <td></td>
   </tr>
 </table>
@@ -76,6 +76,7 @@
 | OBJ | `.obj` | 顶点颜色（不读取 `.mtl`） | 不支持 | 按米显示 | |
 | FBX | `.fbx` | 仅支持内嵌纹理 | 支持 | 文件中声明的单位 | 二进制 FBX 7.0（2011）及以上版本 |
 | USD | `.usdz` `.usda` `.usdc` `.usd` | 仅支持打包在 `.usdz` 中的纹理 | 支持 | 文件中声明的单位（未声明时按厘米） | 支持文本（USDA）和二进制（USDC）。`.usdz` 须按 USDZ 规范不压缩 |
+| 3MF | `.3mf` | 材质颜色、顶点颜色以及打包在文件中的纹理 | 不支持 | 文件中声明的单位（未声明时按毫米），Z 轴朝上 | 支持三角形网格和晶格（beam lattice）。不支持混合多种属性的 multiproperties |
 
 经 Draco 或 Meshopt 压缩的 glTF，以及 KTX2 / Basis Universal 纹理，同样可以打开。
 
@@ -115,6 +116,25 @@
 
 <img alt="点击线框按钮后显示 Bunny 的网格结构，再点击网格和坐标轴按钮隐藏地面网格" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/inspect.gif" width="600">
 
+### 检查形状
+
+用工具栏中的按钮，可以查看面是否翻转、纹理下面的形状如何，以及骨骼在内部如何分布。
+
+<table>
+  <tr>
+    <td width="33%"><img alt="右半边的面被翻转的 Stanford Bunny，只有翻转的面显示为红色" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/back-faces.png"></td>
+    <td width="33%"><img alt="隐藏纹理和颜色、只用灰色表面显示的 BoomBox" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/plain.png"></td>
+    <td width="33%"><img alt="狐狸体内的骨骼以洋红色线条显示" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/skeleton.png"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>以红色显示背面</b>：翻转的面变成红色</td>
+    <td align="center"><b>隐藏纹理和颜色</b>：只用灰色查看形状</td>
+    <td align="center"><b>骨骼</b>：以线条显示骨骼（仅限有骨骼的模型）</td>
+  </tr>
+</table>
+
+封闭且正确的模型不会出现红色。所有按钮在动画播放时也能使用，并且可以与线框模式同时使用。
+
 ### 动画
 
 支持播放和暂停；模型包含多个片段时，还可以选择要播放的片段。
@@ -129,7 +149,7 @@
 
 ### 浅色和深色
 
-查看器默认使用浅色主题，点击工具栏中的月亮按钮即可在深色和浅色之间切换。你上次选择的主题以及线框、网格设置都会被记住，
+查看器默认使用浅色主题，点击工具栏中的月亮按钮即可在深色和浅色之间切换。你上次选择的主题以及线框、背面、纹理、骨骼和网格设置都会被记住，
 重启 Orca 后依然有效（需要 Orca 1.4.250 及以上版本）。
 
 <img alt="点击工具栏中的月亮按钮，查看器切换为深色；再点击一次，又切回浅色" src="https://raw.githubusercontent.com/momokun7/orca-3d-viewer/readme-media/features/theme.gif" width="600">
@@ -186,7 +206,7 @@
 | 平移 | 右键拖动、<kbd>Shift</kbd> + 拖动，或按方向键 |
 | 缩放 | 滚动滚轮 |
 | 重置视图 | 工具栏中的第一个按钮 |
-| 线框、网格和坐标轴 | 紧挨着的几个按钮 |
+| 线框、背面、纹理和颜色、骨骼、网格和坐标轴 | 紧挨着的五个按钮 |
 | 浅色和深色 | 月亮按钮 |
 | 详情 | **i** 按钮 |
 | 动画 | 播放按钮和片段菜单（仅在模型包含动画时显示） |
@@ -214,6 +234,8 @@
 `.gltf` 和 `.obj` 是文本文件，可能会以源码（文本）形式打开。请在编辑器标签页上选择 **3D**。
 在浏览器中使用 Orca 时无法查看 3D。
 
+如果所有模型都显示为灰色，请检查工具栏中的 **隐藏纹理和颜色** 是否仍处于开启状态。
+
 </details>
 
 <details>
@@ -222,6 +244,8 @@
 插件无法读取单独图片文件中的纹理，状态栏会列出读取不到的文件名。
 glTF 请改用 `.glb`；FBX 请在导出时内嵌纹理；USD 请连同纹理导出为 `.usdz`。OBJ 的 `.mtl` 无法读取，
 所以模型有顶点颜色时按顶点颜色显示，没有则用默认颜色显示。
+
+3MF 使用文件中声明的单位，未声明时按 3MF 规范以毫米计。
 
 </details>
 
@@ -258,7 +282,7 @@ STL 不保存单位，所以按毫米显示；PLY 和 OBJ 同样不保存单位�
 - **无需权限**：插件清单（manifest）不申请任何能力，不使用 worker、不注册命令，也不访问文件。
 - **只读**：从不修改或保存文档，模型中的 URI 也绝不会交给加载器处理。
 - **先检查再解码**：每种格式在解码前，都会先在独立线程中按大小上限进行检查。FBX 的压缩数组会分小块逐步解压，
-  一旦超出声明的大小就立即停止。二进制 USD（USDC）图层按阶段读取：每个阶段开始前，先根据文件估算所需的内存和工作量，超出上限的文件在读取前就会被拒绝。
+  一旦超出声明的大小就立即停止。二进制 USD（USDC）图层按阶段读取：每个阶段开始前，先根据文件估算所需的内存和工作量，超出上限的文件在读取前就会被拒绝。3MF 包会在解压前先合计所有部分的大小，相互包含的组件或复制后超出上限的模型会在构建前被拒绝。
 - **充分测试**：CI 会在 Orca 的框架策略下，用恶意构造的模型和模糊测试生成的模型来运行查看器，并检查仓库中提交的打包文件
   能否从源码完全复现。
 
@@ -293,16 +317,17 @@ npm run build
 （Apache-2.0）各自沿用其原有许可证，详见 [THIRD_PARTY_NOTICES.txt](../../THIRD_PARTY_NOTICES.txt)。
 
 图片和 GIF、插件图标以及 Orca 插件页面图片中使用的模型来源如下。所有副本的格式转换、颜色（3DBenchy、Armadillo 和 Teapot 的颜色是我们写入文件的）
-以及朝向均经过我们的修改。
+以及朝向均经过我们的修改。背面图片中的 Bunny 是我们为演示而把右半边的面翻转过来的。
 
 | 模型 | 用于 | 来源 | 许可证 |
 | --- | --- | --- | --- |
-| Stanford Bunny | 头图、功能演示 GIF、插件图标、插件页面 | [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/)。Source: Stanford University Computer Graphics Laboratory | 注明出处即可免费用于非商业用途 |
+| Stanford Bunny | 头图、功能演示 GIF 和背面图片、插件图标、插件页面 | [Stanford 3D Scanning Repository](https://graphics.stanford.edu/data/3Dscanrep/)。Source: Stanford University Computer Graphics Laboratory | 注明出处即可免费用于非商业用途 |
 | Stanford Armadillo | PLY | 同上 | 同上 |
 | A Beautiful Game | GLB、插件页面 | Khronos [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets)。原始模型由 MaterialX Project 制作，Ed Mackey 转换为 glTF | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Corset | glTF | Khronos glTF Sample Assets，Microsoft | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| BoomBox | FBX、插件页面 | Khronos glTF Sample Assets，Microsoft | CC0 1.0 |
+| BoomBox | FBX、隐藏纹理的图片、插件页面 | Khronos glTF Sample Assets，Microsoft | CC0 1.0 |
 | 3DBenchy | STL | [3DBenchy.com](https://www.3dbenchy.com/)，Creative Tools | CC0 1.0 |
 | Utah Teapot | OBJ | [McGuire Computer Graphics Archive](https://casual-effects.com/data)，Martin Newell（1975），Kenzie Lamar | CC0 |
 | WaterBottle | USD | Khronos glTF Sample Assets，Microsoft | CC0 1.0 |
-| Fox | 动画 GIF、插件页面 | Khronos glTF Sample Assets。模型由 PixelMannen 制作（CC0 1.0），骨骼绑定和动画由 tomkranis 制作，@AsoboStudio 和 @scurest 转换为 glTF | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Dodeca Chain Loop | 3MF | [3mf-samples](https://github.com/3MFConsortium/3mf-samples)，3MF Consortium | [BSD 2-Clause](https://github.com/3MFConsortium/3mf-samples/blob/master/LICENSE) |
+| Fox | 动画 GIF、骨骼图片、插件页面 | Khronos glTF Sample Assets。模型由 PixelMannen 制作（CC0 1.0），骨骼绑定和动画由 tomkranis 制作，@AsoboStudio 和 @scurest 转换为 glTF | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
