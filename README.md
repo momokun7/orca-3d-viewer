@@ -31,6 +31,8 @@ Orbit around a model, play its animations, and check at a glance that it is the 
 
 No permissions are required. See [Install](#install) and [Usage](#usage) for more.
 
+If 3D Viewer is useful to you, a [star on GitHub](https://github.com/momokun7/orca-3d-viewer) helps others find it.
+
 ## Formats
 
 One viewer for eight formats.

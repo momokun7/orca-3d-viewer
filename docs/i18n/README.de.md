@@ -31,6 +31,8 @@ Modelle von allen Seiten betrachten, Animationen abspielen und auf einen Blick s
 
 Berechtigungen sind nicht nötig. Mehr dazu unter [Installation](#installation) und [Verwendung](#verwendung).
 
+Wenn 3D Viewer nützlich ist, hilft ein [Stern auf GitHub](https://github.com/momokun7/orca-3d-viewer) anderen, ihn zu finden.
+
 ## Formate
 
 Ein Viewer für acht Formate.

@@ -31,6 +31,8 @@ Gira la cámara alrededor del modelo, reproduce sus animaciones y comprueba de u
 
 No requiere ningún permiso. Encontrarás más información en [Instalación](#instalación) y [Uso](#uso).
 
+Si 3D Viewer te resulta útil, una [estrella en GitHub](https://github.com/momokun7/orca-3d-viewer) ayuda a que otras personas lo encuentren.
+
 ## Formatos
 
 Un solo visor para ocho formatos.
